@@ -1,29 +1,69 @@
-# Welcome to your Lovable project
+# The Chalk Path
 
-This project was built with [Lovable](https://lovable.dev).
+A calm, combat-free exploration game in a Game Boy Color style. React + Vite, plain canvas,
+160x144 internal resolution scaled by whole numbers.
 
-## Build with Lovable
+## Folder structure
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```
+src/
+  content/              Data only, no code
+    palette.json        Colour palettes (day, dusk, interior) keyed by role names
+    dialogue.json       Dialogue nodes per NPC dialogue id
+    maps/*.json         One file per map; registered automatically by "id"
+  game/                 Plain TypeScript, no React
+    config.ts           Resolution, tile size, move speed, text speed
+    types.ts            GameState, MapDef, DialogueNode, modes, actions
+    engine.ts           Game loop, modes (title / playing / dialogue), movement, talking
+    input.ts            Keyboard + touch -> actions (up, down, left, right, confirm, cancel)
+    render.ts           Canvas drawing using palette roles only
+    tiles.ts            Ground/object tile ids -> palette roles
+    maps.ts             Map registry and collision
+    dialogue.ts         Picks a dialogue node by flags
+    flags.ts            Flag get/set and requirement checks
+    state.ts            Initial state, save()/load() stubs (localStorage)
+    palette.ts          Palette access
+    audio.ts            Empty playSfx / playMusic
+  components/game/      React: canvas, overlays (title, dialogue box), touch controls
+  routes/index.tsx      Page that mounts the game
 ```
 
-## Built with
+Controls: arrows/WASD move, Z/Space/Enter confirm, X/Esc cancel. **P** cycles palettes (dev).
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Colours: never hard-code hex values. Use role names (`ink`, `paper`, `chalk`, `accent`, ...).
+`accent` is reserved for doors, clue objects and key characters.
+
+## Add a map
+
+1. Create `src/content/maps/<id>.json` with `id`, `name`, `palette` ("day" | "dusk" | "interior",
+   defaults to "day"), `width`, `height`, `spawn`, and three equal-size layers:
+   - `ground`: tile ids from `GROUND` in `src/game/tiles.ts`
+   - `objects`: tile ids from `OBJECT` (0 = empty)
+   - `collision`: 1 = blocked, 0 = walkable
+2. Add `npcs` and `exits` arrays (can be empty).
+3. Link it from another map with an exit:
+   `{ "x": 9, "y": 0, "toMap": "<id>", "toX": 5, "toY": 8, "facing": "up" }`.
+   Stepping onto the exit tile moves the player.
+
+## Add an NPC
+
+Add to the map's `npcs`:
+```json
+{ "id": "miller", "x": 6, "y": 12, "facing": "left", "dialogue": "miller", "key": false }
+```
+`key: true` draws them in the accent colour. NPC tiles block movement automatically.
+
+## Add a dialogue node
+
+In `dialogue.json`, under the NPC's dialogue id, add a node:
+```json
+{ "id": "miller_after_keeper", "requires": ["met_keeper"], "sets": ["met_miller"],
+  "lines": ["The keeper sent you?"] }
+```
+The first node in the list whose `requires` all hold is used. Prefix a flag with `!` to require
+it to be unset. `sets` flags are set when the last line closes.
+
+## Add a game mode (e.g. journal)
+
+Add it to `GameMode` in `types.ts`, handle it in `Engine.update`, and render its overlay in
+`GameScreen.tsx` from the UI snapshot.

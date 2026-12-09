@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game logic and state live in plain TS under src/game, never importing React; React only mounts the canvas and draws overlays from Engine snapshots. Why: the game is developed further elsewhere.
+- Map, dialogue and palette data live only in src/content JSON; no hex colours or game text in code. Why: recolour by swapping palettes, edit content without code.
+- Engine constants belong in src/game/config.ts. Why: one place to tune.

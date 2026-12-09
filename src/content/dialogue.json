@@ -1,0 +1,23 @@
+{
+  "keeper": [
+    {
+      "id": "keeper_first",
+      "requires": ["!met_keeper"],
+      "sets": ["met_keeper"],
+      "lines": [
+        "Oh. You found the path, then.",
+        "Most people walk past the chalk without noticing it.",
+        "Take your time. Nothing here is in a hurry."
+      ]
+    },
+    {
+      "id": "keeper_again",
+      "requires": ["met_keeper"],
+      "sets": [],
+      "lines": [
+        "The river was louder this morning.",
+        "Or perhaps I was quieter."
+      ]
+    }
+  ]
+}
