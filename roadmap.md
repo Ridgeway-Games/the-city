@@ -1,5 +1,6 @@
-# Journal and hints
-- [x] Track revealed dialogue without revealing unseen lines.
-- [x] Add Select menu, journal and hint screens.
-- [x] Connect AI Gateway to canonical discovered dialogue and map context.
-- [x] Test discovery, pause/resume and live AI screens.
+# Local-only game
+- [x] Replace AI journal and hints with static JSON.
+- [x] Remove online game calls and integration dependencies.
+- [x] Autosave and restore progress and clues in localStorage.
+- [x] Verify journal, hints and reload without online calls.
+- [ ] Remove the provisioned Cloud project — requires the owner's Settings action.

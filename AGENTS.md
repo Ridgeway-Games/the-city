@@ -33,5 +33,5 @@ use the editor.
 - Game logic and state live in plain TS under src/game, never importing React; React only mounts the canvas and draws overlays from Engine snapshots. Why: the game is developed further elsewhere.
 - Map, dialogue and palette data live only in src/content JSON; no hex colours or game text in code. Why: recolour by swapping palettes, edit content without code.
 - Engine constants belong in src/game/config.ts. Why: one place to tune.
-- Journal discovery and menu pausing belong to the plain TypeScript engine; React renders session-only journal screens. Why: unseen dialogue stays out of summaries and menus cannot advance gameplay.
-- Journal AI uses a public, schema-bounded server function accepting only canonical dialogue IDs and a fixed task, with prompts in content JSON. Why: no accounts are needed and callers cannot submit arbitrary AI prompts.
+- Journal discovery and menu pausing belong to the plain TypeScript engine; React renders static JSON entries and hints. Why: unseen dialogue stays hidden and menus cannot advance gameplay.
+- Game progress and discovered dialogue are validated and saved in localStorage, restored after hydration; no game server functions or online integrations. Why: the game runs locally without accounts or network services.

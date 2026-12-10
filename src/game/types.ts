@@ -52,4 +52,5 @@ export interface GameState {
   mapId: string;
   player: { x: number; y: number; facing: Direction };
   flags: Record<string, boolean>;
+  discovered: string[];
 }

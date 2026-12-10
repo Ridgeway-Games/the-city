@@ -19,13 +19,17 @@ export function GameScreen() {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
+    engine.restore();
     const stopLoop = engine.start(ctx);
     const unsub = engine.subscribe(setUi);
     const detach = engine.input.attachKeyboard(window);
+    const persist = () => engine.persist();
+    window.addEventListener("pagehide", persist);
     return () => {
       stopLoop();
       unsub();
       detach();
+      window.removeEventListener("pagehide", persist);
     };
   }, [engine]);
 
@@ -77,8 +81,8 @@ export function GameScreen() {
           >
             {ui.mode === "title" && (
               <div className="title-screen">
-                <div className="title-name">The Chalk Path</div>
-                <div className="title-hint">press any key</div>
+                <div className="title-name">{journalCopy.title}</div>
+                <div className="title-hint">{journalCopy.titleHint}</div>
               </div>
             )}
             {ui.mode === "dialogue" && (

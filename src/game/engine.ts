@@ -5,7 +5,7 @@ import { Input } from "./input";
 import { getMap, isBlocked } from "./maps";
 import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
 import { renderTitle, renderWorld } from "./render";
-import { createInitialState } from "./state";
+import { createInitialState, load, save } from "./state";
 import { playSfx } from "./audio";
 import { rememberLine } from "./journal";
 import type { Action, DialogueNode, Direction, GameMode, GameState } from "./types";
@@ -39,8 +39,18 @@ export class Engine {
   private paletteOverride: PaletteName | null = null;
   private listeners = new Set<(s: UiSnapshot) => void>();
   private lastSnapKey = "";
-  private discovered: string[] = [];
+  private savedKey = "";
   private resumeMode: GameMode = "playing";
+
+  restore(): void {
+    const saved = load();
+    if (saved) this.state = saved;
+    this.emit();
+  }
+
+  persist(): void {
+    save(this.state);
+  }
 
   toggleMenu(): void {
     if (this.mode === "menu") this.mode = this.resumeMode;
@@ -150,11 +160,11 @@ export class Engine {
     }
     const line = d.node.lines[d.line] ?? "";
     d.chars = Math.min(line.length, d.chars + (dt / 1000) * TEXT_SPEED_CPS);
-    if (d.chars >= line.length) rememberLine(this.discovered, d.node.id, d.line);
+    if (d.chars >= line.length) rememberLine(this.state.discovered, d.node.id, d.line);
     if (!actions.includes("confirm") && !actions.includes("cancel")) return;
     if (d.chars < line.length) {
       d.chars = line.length;
-      rememberLine(this.discovered, d.node.id, d.line);
+      rememberLine(this.state.discovered, d.node.id, d.line);
       return;
     }
     if (d.line < d.node.lines.length - 1) {
@@ -177,11 +187,16 @@ export class Engine {
       text: line.slice(0, chars),
       textDone: chars >= line.length,
       hasMore: d ? d.line < d.node.lines.length - 1 : false,
-      discovered: [...this.discovered],
+      discovered: [...this.state.discovered],
     };
   }
 
   private emit(): void {
+    const stateKey = JSON.stringify(this.state);
+    if (stateKey !== this.savedKey && this.mode !== "title") {
+      this.savedKey = stateKey;
+      this.persist();
+    }
     const s = this.snapshot();
     const key = JSON.stringify(s);
     if (key === this.lastSnapKey) return;

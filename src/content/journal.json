@@ -6,10 +6,57 @@
   "resume": "Resume",
   "back": "Back",
   "empty": "No clues yet. Someone by the path may have something to say.",
-  "loading": "Gathering thoughts…",
-  "error": "The words aren’t coming just now. Try again in a moment.",
-  "retry": "Try again",
   "sources": "Overheard",
-  "journalPrompt": "Write a short exploration journal in English, at most three concise bullet points. Summarize only clues supported by the revealed dialogue below. Preserve uncertainty and do not invent quests, objects or facts. Do not quote conversational filler. If there are no actionable clues, briefly record the observations. Plain text only.",
-  "hintPrompt": "Give one gentle, specific exploration hint in English in at most two short sentences. Use only the provided map facts and revealed dialogue. If no dialogue has been discovered, direct the player to the keeper by the path. There are no quests, inventory, combat or reachable interiors; doors and gates are closed. Do not invent objectives or promise progress. Suggest speaking to the keeper again if only the first conversation was heard; otherwise suggest observing the river or chalk path. Plain text only."
+  "title": "The Chalk Path",
+  "titleHint": "press any key",
+  "entries": [
+    {
+      "requires": [
+        "keeper_first:0"
+      ],
+      "text": "I found the path."
+    },
+    {
+      "requires": [
+        "keeper_first:1"
+      ],
+      "text": "The chalk often goes unnoticed."
+    },
+    {
+      "requires": [
+        "keeper_first:2"
+      ],
+      "text": "There is no need to hurry here."
+    },
+    {
+      "requires": [
+        "keeper_again:0"
+      ],
+      "text": "The keeper thought the river was louder this morning."
+    },
+    {
+      "requires": [
+        "keeper_again:1"
+      ],
+      "text": "Perhaps the keeper was simply quieter."
+    }
+  ],
+  "hints": [
+    {
+      "requires": [
+        "keeper_again:1"
+      ],
+      "text": "Wander along the chalk path and notice the river from the bank."
+    },
+    {
+      "requires": [
+        "keeper_first:2"
+      ],
+      "text": "Speak to the keeper again. They may have another observation to share."
+    },
+    {
+      "requires": [],
+      "text": "Follow the path south and speak to the keeper in the amber cloak."
+    }
+  ]
 }

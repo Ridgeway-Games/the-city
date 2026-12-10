@@ -21,7 +21,7 @@ src/
     maps.ts             Map registry and collision
     dialogue.ts         Picks a dialogue node by flags
     flags.ts            Flag get/set and requirement checks
-    state.ts            Initial state, save()/load() stubs (localStorage)
+    state.ts            Validated localStorage autosaves and restore
     palette.ts          Palette access
     audio.ts            Empty playSfx / playMusic
   components/game/      React: canvas, overlays (title, dialogue box), touch controls
@@ -67,3 +67,11 @@ it to be unset. `sets` flags are set when the last line closes.
 
 Add it to `GameMode` in `types.ts`, handle it in `Engine.update`, and render its overlay in
 `GameScreen.tsx` from the UI snapshot.
+
+## Journal and local saves
+
+Select (or Shift) opens Journal, Hint and Resume. Journal entries and ordered hints live in
+`src/content/journal.json`; each `requires` list uses revealed line IDs (`node_id:line_index`).
+All game content is static JSON. No AI, backend calls, database or accounts are used.
+Position, flags and discovered dialogue autosave in this browser’s localStorage and restore
+on reload. Clearing browser storage clears progress; saves do not sync between devices.
