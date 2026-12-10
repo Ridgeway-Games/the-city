@@ -7,6 +7,7 @@ import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
 import { renderTitle, renderWorld } from "./render";
 import { createInitialState } from "./state";
 import { playSfx } from "./audio";
+import { rememberLine } from "./journal";
 import type { Action, DialogueNode, Direction, GameMode, GameState } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
@@ -20,6 +21,7 @@ export interface UiSnapshot {
   text: string;
   textDone: boolean;
   hasMore: boolean;
+  discovered: string[];
 }
 
 interface DialogueRun {
@@ -37,6 +39,17 @@ export class Engine {
   private paletteOverride: PaletteName | null = null;
   private listeners = new Set<(s: UiSnapshot) => void>();
   private lastSnapKey = "";
+  private discovered: string[] = [];
+  private resumeMode: GameMode = "playing";
+
+  toggleMenu(): void {
+    if (this.mode === "menu") this.mode = this.resumeMode;
+    else {
+      this.resumeMode = this.mode;
+      this.mode = "menu";
+    }
+    this.emit();
+  }
 
   constructor() {
     this.input.onDevKey("KeyP", () => this.cyclePalette());
@@ -64,6 +77,14 @@ export class Engine {
 
   update(dt: number): void {
     const actions = this.input.consume();
+    if (actions.includes("select")) {
+      this.toggleMenu();
+      return;
+    }
+    if (this.mode === "menu") {
+      if (actions.includes("cancel")) this.toggleMenu();
+      return;
+    }
     if (this.mode === "title") {
       if (actions.length) this.mode = "playing";
     } else if (this.mode === "playing") this.updatePlaying(dt, actions);
@@ -129,9 +150,11 @@ export class Engine {
     }
     const line = d.node.lines[d.line] ?? "";
     d.chars = Math.min(line.length, d.chars + (dt / 1000) * TEXT_SPEED_CPS);
+    if (d.chars >= line.length) rememberLine(this.discovered, d.node.id, d.line);
     if (!actions.includes("confirm") && !actions.includes("cancel")) return;
     if (d.chars < line.length) {
       d.chars = line.length;
+      rememberLine(this.discovered, d.node.id, d.line);
       return;
     }
     if (d.line < d.node.lines.length - 1) {
@@ -154,6 +177,7 @@ export class Engine {
       text: line.slice(0, chars),
       textDone: chars >= line.length,
       hasMore: d ? d.line < d.node.lines.length - 1 : false,
+      discovered: [...this.discovered],
     };
   }
 
@@ -167,7 +191,7 @@ export class Engine {
 
   render(ctx: CanvasRenderingContext2D, time: number): void {
     const pal = getPalette(this.paletteName);
-    if (this.mode === "title") return renderTitle(ctx, pal);
+    if (this.mode === "title" || (this.mode === "menu" && this.resumeMode === "title")) return renderTitle(ctx, pal);
     const p = this.state.player;
     let px = p.x * TILE_SIZE, py = p.y * TILE_SIZE;
     if (this.move) {

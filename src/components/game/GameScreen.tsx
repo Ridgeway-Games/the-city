@@ -3,6 +3,9 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
 import { getPalette } from "@/game/palette";
 import { TouchControls } from "./TouchControls";
+import { JournalMenu } from "./JournalMenu";
+import { Button } from "@/components/ui/button";
+import journalCopy from "@/content/journal.json";
 
 export function GameScreen() {
   const [engine] = useState(() => new Engine());
@@ -87,7 +90,9 @@ export function GameScreen() {
           </div>
         </div>
       </div>
+      <div className="select-row"><Button variant="ghost" className="select-button" aria-label={journalCopy.select} aria-expanded={ui.mode === "menu"} onClick={() => engine.toggleMenu()}>{journalCopy.select}</Button></div>
       {touch && <TouchControls input={engine.input} />}
+      {ui.mode === "menu" && <JournalMenu ids={ui.discovered} onClose={() => engine.toggleMenu()} />}
     </div>
   );
 }

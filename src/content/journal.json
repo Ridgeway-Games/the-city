@@ -1,0 +1,15 @@
+{
+  "select": "Select",
+  "menu": "The Chalk Path",
+  "journal": "Journal",
+  "hint": "Hint",
+  "resume": "Resume",
+  "back": "Back",
+  "empty": "No clues yet. Someone by the path may have something to say.",
+  "loading": "Gathering thoughts…",
+  "error": "The words aren’t coming just now. Try again in a moment.",
+  "retry": "Try again",
+  "sources": "Overheard",
+  "journalPrompt": "Write a short exploration journal in English, at most three concise bullet points. Summarize only clues supported by the revealed dialogue below. Preserve uncertainty and do not invent quests, objects or facts. Do not quote conversational filler. If there are no actionable clues, briefly record the observations. Plain text only.",
+  "hintPrompt": "Give one gentle, specific exploration hint in English in at most two short sentences. Use only the provided map facts and revealed dialogue. If no dialogue has been discovered, direct the player to the keeper by the path. There are no quests, inventory, combat or reachable interiors; doors and gates are closed. Do not invent objectives or promise progress. Suggest speaking to the keeper again if only the first conversation was heard; otherwise suggest observing the river or chalk path. Plain text only."
+}

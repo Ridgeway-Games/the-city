@@ -7,6 +7,7 @@ const KEY_MAP: Record<string, Action> = {
   ArrowRight: "right", KeyD: "right",
   KeyZ: "confirm", Space: "confirm", Enter: "confirm",
   KeyX: "cancel", Escape: "cancel", Backspace: "cancel",
+  ShiftLeft: "select", ShiftRight: "select",
 };
 
 /** Keyboard and touch feed the same press/release calls. */
@@ -16,7 +17,7 @@ export class Input {
   private devHandlers: Record<string, () => void> = {};
 
   press(a: Action): void {
-    if (a === "confirm" || a === "cancel") this.pressed.push(a);
+    if (a === "confirm" || a === "cancel" || a === "select") this.pressed.push(a);
     else {
       if (!this.held.includes(a)) this.held.push(a);
       this.pressed.push(a);

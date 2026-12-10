@@ -1,10 +1,9 @@
 import type { PaletteName } from "./palette";
 
 export type Direction = "up" | "down" | "left" | "right";
-export type Action = Direction | "confirm" | "cancel";
+export type Action = Direction | "confirm" | "cancel" | "select";
 
-/** Engine modes. Add "journal" here (and a handler in engine.ts) later. */
-export type GameMode = "title" | "playing" | "dialogue";
+export type GameMode = "title" | "playing" | "dialogue" | "menu";
 
 export interface NpcDef {
   id: string;

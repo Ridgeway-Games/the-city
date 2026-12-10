@@ -235,3 +235,25 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .touch-controls button { transition: none; }
 }
+.select-row { display: flex; justify-content: center; flex: 0 0 44px; align-items: center; }
+.select-button {
+  height: 22px; min-width: 76px; padding: 0 12px; border-radius: 8px;
+  font-family: inherit; font-size: 8px; background: var(--pal-shadow); color: var(--pal-chalk);
+  box-shadow: 0 3px 0 var(--pal-ink), inset 0 1px 0 var(--pal-stone);
+}
+.select-button:hover { background: var(--pal-shadow); }
+.select-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pal-ink); }
+.select-button:focus-visible, .journal-button:focus-visible { outline: 2px solid var(--pal-paper); outline-offset: 3px; }
+.journal-shade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--pal-ink) 85%, transparent); }
+.journal-panel { width: 100%; max-width: 440px; max-height: calc(100dvh - 64px); display: flex; flex-direction: column; padding: 22px; border: 2px solid var(--pal-chalk); background: var(--pal-paper); color: var(--pal-ink); box-shadow: 6px 6px 0 var(--pal-shadow); }
+.journal-panel h1 { margin: 0 0 22px; font-size: 14px; line-height: 1.7; }
+.journal-options { display: grid; gap: 12px; }
+.journal-button { min-height: 44px; height: auto; white-space: normal; font-family: inherit; font-size: 10px; line-height: 1.7; padding: 10px 14px; border-radius: 4px; background: var(--pal-chalk); color: var(--pal-ink); box-shadow: 0 3px 0 var(--pal-stone); }
+.journal-button:hover { background: var(--pal-stone); color: var(--pal-paper); }
+.journal-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pal-stone); }
+.journal-scroll { overflow-y: auto; min-height: 0; touch-action: pan-y; overscroll-behavior: contain; }
+.journal-thoughts { margin: 0; font-size: 10px; line-height: 2.2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.journal-sources { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--pal-stone); }
+.journal-sources h2 { font-size: 9px; margin: 0 0 14px; }
+.journal-sources p { font-size: 8px; line-height: 2; margin: 0 0 12px; }
+.journal-footer { display: flex; gap: 12px; margin-top: 22px; }
