@@ -41,6 +41,12 @@ export class Engine {
   private lastSnapKey = "";
   private savedKey = "";
   private resumeMode: GameMode = "playing";
+  private menuActionHandler: ((action: Action) => boolean) | null = null;
+
+  /** The React menu consumes navigation while the engine remains paused. */
+  setMenuActionHandler(handler: ((action: Action) => boolean) | null): void {
+    this.menuActionHandler = handler;
+  }
 
   restore(): void {
     const saved = load();
@@ -92,7 +98,12 @@ export class Engine {
       return;
     }
     if (this.mode === "menu") {
-      if (actions.includes("cancel")) this.toggleMenu();
+      let cancelHandled = false;
+      for (const action of actions) {
+        const handled = this.menuActionHandler?.(action) ?? false;
+        if (action === "cancel" && handled) cancelHandled = true;
+      }
+      if (actions.includes("cancel") && !cancelHandled) this.toggleMenu();
       return;
     }
     if (this.mode === "title") {

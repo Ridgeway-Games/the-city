@@ -52,5 +52,21 @@
     "water":       "#7391a0",
     "sky":         "#b9b8a6",
     "accent":      "#e0a93f"
+  },
+  "frameColours": {
+    "putty":       "#c9c6b8",
+    "offwhite":    "#e5e0d2",
+    "stone":       "#8b8d8f",
+    "atoll":       "#2fa4a0",
+    "river":       "#5e8293",
+    "moss":        "#687c59",
+    "ochre":       "#c19a49",
+    "clay":        "#b86f5a",
+    "plum":        "#716078",
+    "burgundy":    "#8b1c4a",
+    "charcoal":    "#3a3a44",
+    "red":         "#b43b42",
+    "ink":         "#27353a",
+    "paper":       "#f1e9d2"
   }
 }

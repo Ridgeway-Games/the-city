@@ -1,0 +1,56 @@
+{
+  "title": "Frame",
+  "customTitle": "Custom frame",
+  "band": "DOT MATRIX WITH STEREO SOUND",
+  "battery": "BATTERY",
+  "apply": "Use this frame",
+  "reset": "Reset to default",
+  "options": [
+    { "id": "default", "label": "Default" },
+    { "id": "classic", "label": "Classic" },
+    { "id": "classicColour", "label": "Classic Colour" },
+    { "id": "custom", "label": "Custom" }
+  ],
+  "rows": [
+    { "id": "body", "label": "Body" },
+    { "id": "bezel", "label": "Bezel" },
+    { "id": "buttons", "label": "Buttons / Accent" }
+  ],
+  "themes": {
+    "classic": {
+      "body": "putty",
+      "bezel": "stone",
+      "buttons": "burgundy",
+      "select": "charcoal",
+      "band": "burgundy",
+      "led": "red"
+    },
+    "classicColour": {
+      "body": "atoll",
+      "bezel": "charcoal",
+      "buttons": "offwhite",
+      "select": "charcoal",
+      "band": "charcoal",
+      "led": "red"
+    }
+  },
+  "customDefaults": {
+    "body": "atoll",
+    "bezel": "charcoal",
+    "buttons": "offwhite"
+  },
+  "swatches": [
+    { "id": "putty", "label": "Putty" },
+    { "id": "offwhite", "label": "Off-white" },
+    { "id": "stone", "label": "Stone" },
+    { "id": "atoll", "label": "Atoll" },
+    { "id": "river", "label": "River" },
+    { "id": "moss", "label": "Moss" },
+    { "id": "ochre", "label": "Ochre" },
+    { "id": "clay", "label": "Clay" },
+    { "id": "plum", "label": "Plum" },
+    { "id": "burgundy", "label": "Burgundy" },
+    { "id": "charcoal", "label": "Charcoal" },
+    { "id": "ink", "label": "Ink" }
+  ]
+}

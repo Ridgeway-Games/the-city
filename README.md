@@ -75,3 +75,15 @@ Select (or Shift) opens Journal, Hint and Resume. Journal entries and ordered hi
 All game content is static JSON. No AI, backend calls, database or accounts are used.
 Position, flags and discovered dialogue autosave in this browser’s localStorage and restore
 on reload. Clearing browser storage clears progress; saves do not sync between devices.
+
+## Display frames
+
+Select → Frame offers Default, Classic, Classic Colour and Custom console frames. Arrow keys or
+the D-pad move through options and preview them live; Z/Space/Enter applies a choice, while
+X/Esc or Back restores the last applied frame. Custom has Body, Bezel and Buttons / Accent
+swatches, plus Apply and Reset options.
+
+Frame definitions and labels live in `src/content/frames.json`; all frame colours live beside the
+canvas palettes in `src/content/palette.json`. `src/lib/frame.ts` validates the separate display
+preference in localStorage and produces CSS variables. It never changes game progress or the
+canvas’s 16 palette roles.
