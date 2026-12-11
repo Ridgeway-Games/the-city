@@ -2,7 +2,7 @@ import { z } from "zod";
 import paletteData from "@/content/palette.json";
 import frameContent from "@/content/frames.json";
 
-export type FrameTheme = "default" | "classic" | "classicColour" | "custom";
+export type FrameTheme = "classic" | "custom";
 export type FramePart = "body" | "bezel" | "buttons";
 
 export interface CustomFrameColours {
@@ -19,12 +19,12 @@ export interface FramePreference {
 export const FRAME_STORAGE_KEY = "chalk-path-frame-v1";
 
 const frameSchema = z.object({
-  theme: z.enum(["default", "classic", "classicColour", "custom"]),
+  theme: z.enum(["classic", "custom"]),
   custom: z.object({ body: z.string(), bezel: z.string(), buttons: z.string() }),
 });
 
 export function defaultFramePreference(): FramePreference {
-  return { theme: "default", custom: { ...frameContent.customDefaults } };
+  return { theme: "classic", custom: { ...frameContent.customDefaults } };
 }
 
 function isFrameColour(value: string): boolean {
@@ -76,7 +76,6 @@ function contrastingText(background: string): string {
 
 /** CSS variables only; the canvas continues to use its own 16 palette roles. */
 export function getFrameVariables(preference: FramePreference): Record<string, string> {
-  if (preference.theme === "default") return {};
   const custom = preference.custom;
   const theme = preference.theme === "custom" ? {
     body: custom.body,
@@ -85,7 +84,7 @@ export function getFrameVariables(preference: FramePreference): Record<string, s
     select: custom.bezel,
     band: custom.buttons,
     led: custom.buttons,
-  } : preference.theme === "classic" ? frameContent.themes.classic : frameContent.themes.classicColour;
+  } : frameContent.themes.classic;
   const body = getFrameColour(theme.body);
   const bezel = getFrameColour(theme.bezel);
   const buttons = getFrameColour(theme.buttons);

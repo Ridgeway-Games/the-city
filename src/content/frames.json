@@ -1,14 +1,12 @@
 {
-  "title": "Frame",
-  "customTitle": "Custom frame",
+  "title": "Choose Case Colour",
+  "customTitle": "Custom case colour",
   "band": "DOT MATRIX WITH STEREO SOUND",
   "battery": "BATTERY",
-  "apply": "Use this frame",
+  "apply": "Use this case colour",
   "reset": "Reset to default",
   "options": [
-    { "id": "default", "label": "Default" },
     { "id": "classic", "label": "Classic" },
-    { "id": "classicColour", "label": "Classic Colour" },
     { "id": "custom", "label": "Custom" }
   ],
   "rows": [
@@ -23,14 +21,6 @@
       "buttons": "burgundy",
       "select": "charcoal",
       "band": "burgundy",
-      "led": "red"
-    },
-    "classicColour": {
-      "body": "atoll",
-      "bezel": "charcoal",
-      "buttons": "offwhite",
-      "select": "charcoal",
-      "band": "charcoal",
       "led": "red"
     }
   },

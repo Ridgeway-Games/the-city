@@ -76,14 +76,15 @@ All game content is static JSON. No AI, backend calls, database or accounts are 
 Position, flags and discovered dialogue autosave in this browser’s localStorage and restore
 on reload. Clearing browser storage clears progress; saves do not sync between devices.
 
-## Display frames
+## Case colour
 
-Select → Frame offers Default, Classic, Classic Colour and Custom console frames. Arrow keys or
-the D-pad move through options and preview them live; Z/Space/Enter applies a choice, while
-X/Esc or Back restores the last applied frame. Custom has Body, Bezel and Buttons / Accent
-swatches, plus Apply and Reset options.
+Select → Choose Case Colour offers Classic and Custom. Arrow keys or the D-pad move through the
+options and preview them live; Z/Space/Enter applies a choice, while X/Esc or Back restores the
+last applied colour. Custom has Body, Bezel and Buttons / Accent swatches, plus "Use this case
+colour" and "Reset to default" options. The casing fills the whole screen, so its colour reaches
+the edges.
 
-Frame definitions and labels live in `src/content/frames.json`; all frame colours live beside the
+Case definitions and labels live in `src/content/frames.json`; all case colours live beside the
 canvas palettes in `src/content/palette.json`. `src/lib/frame.ts` validates the separate display
 preference in localStorage and produces CSS variables. It never changes game progress or the
 canvas’s 16 palette roles.

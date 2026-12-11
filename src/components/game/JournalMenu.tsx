@@ -23,6 +23,9 @@ const rootItems = [
 ] as const;
 const frameOptions = frameCopy.options as { id: FrameTheme; label: string }[];
 const customRows = frameCopy.rows as { id: FramePart; label: string }[];
+const FRAME_ROOT_ITEM = rootItems.findIndex((item) => item.id === "frame");
+const CLASSIC_OPTION = frameOptions.findIndex((option) => option.id === "classic");
+const CUSTOM_OPTION = frameOptions.findIndex((option) => option.id === "custom");
 const CUSTOM_APPLY_ROW = customRows.length;
 const CUSTOM_RESET_ROW = customRows.length + 1;
 
@@ -115,7 +118,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
 
   const cancelFrame = useCallback(() => {
     setDraft(saved);
-    setCursor(2);
+    setCursor(FRAME_ROOT_ITEM);
     setView("menu");
     onPreview(null);
   }, [saved, onPreview]);
@@ -125,7 +128,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     if (row === CUSTOM_APPLY_ROW) {
       const next = { ...draft, theme: "custom" as const };
       applyFrame(next);
-      setCursor(3);
+      setCursor(CUSTOM_OPTION);
       setView("frame");
       onPreview(null);
       return;
@@ -133,7 +136,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     if (row === CUSTOM_RESET_ROW) {
       const next = defaultFramePreference();
       applyFrame(next);
-      setCursor(0);
+      setCursor(CLASSIC_OPTION);
       setView("frame");
       onPreview(null);
     }
