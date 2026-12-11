@@ -6,6 +6,7 @@
   "apply": "Use this case colour",
   "reset": "Reset to default",
   "options": [
+    { "id": "default", "label": "Default" },
     { "id": "classic", "label": "Classic" },
     { "id": "custom", "label": "Custom" }
   ],

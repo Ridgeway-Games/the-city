@@ -181,24 +181,24 @@ html, body {
   touch-action: none;
 }
 .console-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--frame-body, var(--pal-ink)); color: var(--frame-body-text, var(--pal-chalk)); }
-.screen-bezel {
-  position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-  background: var(--frame-bezel, var(--pal-shadow));
-  margin: 12px 12px 0; padding: 18px 10px 0;
-  border: 2px solid color-mix(in srgb, var(--frame-bezel, var(--pal-shadow)) 65%, var(--pal-ink));
-  border-radius: 8px 8px 14px 14px;
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--frame-bezel, var(--pal-shadow)) 80%, var(--pal-paper));
-}
+.screen-bezel { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--frame-bezel, transparent); }
 .game-area { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .game-frame { position: relative; overflow: hidden; }
-.frame-status {
+.frame-status, .frame-band { display: none; }
+.game-root:not([data-frame="default"]) .screen-bezel {
+  margin: 12px 12px 0; padding: 18px 10px 0;
+  border: 2px solid color-mix(in srgb, var(--frame-bezel) 65%, var(--pal-ink));
+  border-radius: 8px 8px 14px 14px;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--frame-bezel) 80%, var(--pal-paper));
+}
+.game-root:not([data-frame="default"]) .frame-status {
   position: absolute; top: 5px; left: 12px; display: flex; align-items: center; gap: 6px;
-  color: var(--frame-bezel-text, var(--pal-chalk)); font-size: 4px; letter-spacing: 1px; opacity: 0.8;
+  color: var(--frame-bezel-text); font-size: 4px; letter-spacing: 1px; opacity: 0.8;
 }
 .frame-led { width: 5px; height: 5px; background: var(--frame-led, var(--pal-accent)); border: 1px solid color-mix(in srgb, var(--frame-led, var(--pal-accent)) 60%, var(--pal-ink)); }
-.frame-band {
-  margin: 8px -10px 0; padding: 5px 4px;
-  background: var(--frame-band, var(--pal-shadow)); color: var(--frame-band-text, var(--pal-chalk));
+.game-root:not([data-frame="default"]) .frame-band {
+  display: block; margin: 8px -10px 0; padding: 5px 4px;
+  background: var(--frame-band); color: var(--frame-band-text);
   font-size: 5px; line-height: 1.4; letter-spacing: 1px; text-align: center; white-space: nowrap;
 }
 .game-canvas { display: block; image-rendering: pixelated; }
@@ -230,7 +230,7 @@ html, body {
   --control-raised: 0 6px 0 var(--control-edge), 0 8px 0 var(--pal-shadow), inset 0 2px 0 var(--control-highlight);
   --control-pressed: 0 1px 0 var(--control-edge), 0 3px 0 var(--pal-shadow), inset 0 1px 0 var(--control-edge);
 }
-.touch-controls {
+.game-root:not([data-frame="default"]) .touch-controls {
   --control-edge: color-mix(in srgb, var(--frame-button) 55%, var(--pal-ink));
   --control-highlight: color-mix(in srgb, var(--frame-button) 82%, var(--pal-paper));
 }
@@ -302,6 +302,6 @@ html, body {
 .frame-custom-actions { margin-top: 8px; }
 @media (max-width: 360px) {
   .frame-swatches { grid-template-columns: repeat(4, 1fr); }
-  .screen-bezel { margin: 8px 8px 0; padding-left: 6px; padding-right: 6px; }
-  .frame-band { margin-left: -6px; margin-right: -6px; font-size: 4px; }
+  .game-root:not([data-frame="default"]) .screen-bezel { margin: 8px 8px 0; padding-left: 6px; padding-right: 6px; }
+  .game-root:not([data-frame="default"]) .frame-band { margin-left: -6px; margin-right: -6px; font-size: 4px; }
 }

@@ -7,4 +7,5 @@
 - [x] Add Frame themes with live preview, cancellation and local persistence.
 - [x] Add custom frame swatches and verify keyboard, touch and reload behaviour.
 - [x] Rename to Choose Case Colour with Classic and Custom only; casing fills the screen.
+- [x] Restore the Default option beside Classic and Custom.
 - [ ] Remove the provisioned Cloud project — requires the owner's Settings action.

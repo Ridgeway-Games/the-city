@@ -24,7 +24,6 @@ const rootItems = [
 const frameOptions = frameCopy.options as { id: FrameTheme; label: string }[];
 const customRows = frameCopy.rows as { id: FramePart; label: string }[];
 const FRAME_ROOT_ITEM = rootItems.findIndex((item) => item.id === "frame");
-const CLASSIC_OPTION = frameOptions.findIndex((option) => option.id === "classic");
 const CUSTOM_OPTION = frameOptions.findIndex((option) => option.id === "custom");
 const CUSTOM_APPLY_ROW = customRows.length;
 const CUSTOM_RESET_ROW = customRows.length + 1;
@@ -136,7 +135,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     if (row === CUSTOM_RESET_ROW) {
       const next = defaultFramePreference();
       applyFrame(next);
-      setCursor(CLASSIC_OPTION);
+      setCursor(Math.max(0, frameOptions.findIndex((option) => option.id === next.theme)));
       setView("frame");
       onPreview(null);
     }

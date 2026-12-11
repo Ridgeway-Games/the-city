@@ -15,14 +15,14 @@ import {
 beforeEach(() => localStorage.clear());
 
 describe("case colours", () => {
-  it("offers only Classic and Custom under the Choose Case Colour label", () => {
-    expect(frameContent.options.map((option) => option.id)).toEqual(["classic", "custom"]);
+  it("offers Default, Classic and Custom under the Choose Case Colour label", () => {
+    expect(frameContent.options.map((option) => option.id)).toEqual(["default", "classic", "custom"]);
     expect(frameContent.title).toBe("Choose Case Colour");
-    expect(defaultFramePreference().theme).toBe("classic");
+    expect(defaultFramePreference().theme).toBe("default");
   });
 
-  it("paints the casing body colour and keeps canvas palettes at 16 roles", () => {
-    expect(getFrameVariables(defaultFramePreference())["--frame-body"]).toBe(paletteData.frameColours.putty);
+  it("keeps Default free of casing overrides and canvas palettes at 16 roles", () => {
+    expect(getFrameVariables(defaultFramePreference())).toEqual({});
     expect(PALETTE_NAMES).toEqual(["day", "dusk", "interior"]);
     expect(Object.keys(getPalette("day"))).toHaveLength(16);
   });
@@ -48,7 +48,6 @@ describe("case colours", () => {
   it("rejects malformed preferences, removed themes and colours outside the curated swatches", () => {
     const custom = { body: "atoll", bezel: "charcoal", buttons: "offwhite" };
     expect(parseFramePreference({ theme: "custom" })).toEqual(defaultFramePreference());
-    expect(parseFramePreference({ theme: "default", custom })).toEqual(defaultFramePreference());
     expect(parseFramePreference({ theme: "classicColour", custom })).toEqual(defaultFramePreference());
     expect(parseFramePreference({ theme: "custom", custom: { body: "neon", bezel: "ink", buttons: "putty" } })).toEqual(defaultFramePreference());
     localStorage.setItem(FRAME_STORAGE_KEY, "not-json");
