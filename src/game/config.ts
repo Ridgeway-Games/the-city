@@ -16,3 +16,5 @@ export const SAVE_KEY = "cosy-village-save-v1";
 export const DUSK_DURATION_MS = 90_000;
 /** Length of the fade played when the time of day changes. */
 export const TIME_FADE_MS = 700;
+/** Length of each slow fade in and out of a dream vignette. */
+export const DREAM_FADE_MS = 1200;

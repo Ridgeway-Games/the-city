@@ -13,5 +13,5 @@
 # Chapter 1 — Arrival (four staged prompts)
 - [x] Stage 1: engine foundations (state, requirements, time of day, palettes, map and dialogue schemas, Show picker, title/avatar/cutscene, test room, debug panel, tests).
 - [x] Stage 2: the world (Gate Yard, Gatehouse, characters, items, end card).
-- [ ] Stage 3: dreams and menus (notebook, inventory, map).
+- [x] Stage 3: dreams and menus (notebook, inventory, map).
 - [ ] Stage 4: music and sound.

@@ -338,3 +338,33 @@ html, body {
   .game-root:not([data-frame="default"]) .screen-bezel { margin: 8px 8px 0; padding-left: 6px; padding-right: 6px; }
   .game-root:not([data-frame="default"]) .frame-band { margin-left: -6px; margin-right: -6px; font-size: 4px; }
 }
+
+/* Notebook, inventory and map screens */
+.notebook-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.notebook-tab { flex: 1; min-height: 36px; padding: 6px 4px; border: 0; border-bottom: 3px solid var(--pal-chalk); background: none; color: var(--pal-shadow); font-family: inherit; font-size: 8px; cursor: pointer; }
+.notebook-tab[aria-selected="true"] { border-bottom-color: var(--pal-ink); color: var(--pal-ink); }
+.notebook-count { margin: 0 0 10px; font-size: 9px; text-align: right; }
+.notebook-list { list-style: none; margin: 0; padding: 2px; display: grid; gap: 8px; }
+.notebook-row { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--pal-chalk); font-size: 9px; line-height: 1.8; }
+.notebook-row[data-cursor="true"] { border-color: var(--pal-ink); background: var(--pal-chalk); }
+.notebook-phrase { display: block; flex: 1; }
+.notebook-source { display: block; font-size: 7px; color: var(--pal-shadow); }
+.notebook-unfound { color: var(--pal-stone); }
+.notebook-replay { min-height: 32px; padding: 4px 10px; font-size: 8px; }
+.time-glyph { flex: 0 0 12px; width: 12px; height: 12px; background: var(--pal-accent); }
+.time-glyph[data-time="dusk"] { height: 6px; background: var(--pal-clay); border-bottom: 2px solid var(--pal-ink); box-sizing: content-box; }
+.time-glyph[data-time="night"] { background: var(--pal-ink); box-shadow: inset 4px 0 0 var(--pal-stone); border-radius: 50%; }
+.inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.inventory-slot { aspect-ratio: 1; min-width: 0; padding: 3px; border: 2px solid var(--pal-chalk); background: color-mix(in srgb, var(--pal-chalk) 35%, var(--pal-paper)); color: var(--pal-ink); font-family: inherit; font-size: 6px; line-height: 1.6; overflow-wrap: anywhere; cursor: pointer; }
+.inventory-slot[data-cursor="true"] { border-color: var(--pal-ink); background: var(--pal-chalk); }
+.inventory-detail { min-height: 72px; margin-top: 16px; }
+.inventory-detail h2 { margin: 0 0 8px; font-size: 10px; }
+.inventory-detail p { margin: 0; font-size: 8px; line-height: 2; }
+.journal-panel.map-panel { max-width: 560px; padding: 14px; }
+.map-panel h1 { margin-bottom: 10px; font-size: 11px; }
+.city-map { display: block; width: 100%; flex: 1 1 auto; min-height: 0; max-height: 60dvh; border: 1px solid var(--pal-ink); font-family: inherit; }
+.map-region { cursor: pointer; }
+.map-here { animation: game-blink 1.1s steps(1) infinite; }
+.map-question p { margin: 12px 0 0; font-size: 9px; line-height: 1.8; }
+.map-panel .journal-footer { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .map-here { animation: none; } }

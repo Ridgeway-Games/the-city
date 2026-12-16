@@ -140,7 +140,7 @@ export function GameScreen() {
                   </div>
                 )}
                 {ui.mode === "cutscene" && <OpeningCutscene avatar={ui.avatar ?? "a"} onComplete={() => engine.completeCutscene()} />}
-                {ui.mode === "dialogue" && (
+                {(ui.mode === "dialogue" || (ui.mode === "dream" && ui.text !== "")) && (
                   <div className="dialogue-box" role="dialog" aria-live="polite">
                     {ui.speaker && <span className="dialogue-speaker">{ui.speaker}</span>}
                     <p className={ui.silent ? "is-silent" : undefined}>{ui.text}</p>

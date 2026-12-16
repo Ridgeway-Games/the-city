@@ -1,0 +1,32 @@
+[
+  {
+    "id": "find-gatekeeper",
+    "flag": "chapter_started",
+    "text": "I should find the gatekeeper."
+  },
+  {
+    "id": "shadow-stayed",
+    "flag": "asked_shadow",
+    "text": "My shadow stayed at the gate."
+  },
+  {
+    "id": "polite-by-day",
+    "flag": "met_gatekeeper",
+    "text": "He says the city is polite by day."
+  },
+  {
+    "id": "ask-at-night",
+    "flag": "listening",
+    "text": "Ask it at night."
+  },
+  {
+    "id": "waiting-at-gate",
+    "flag": "saw_gate_shadow",
+    "text": "Something is waiting at the gate."
+  },
+  {
+    "id": "east-gate",
+    "flag": "fence_hinted",
+    "text": "The small gate in the east is waiting to be asked properly."
+  }
+]

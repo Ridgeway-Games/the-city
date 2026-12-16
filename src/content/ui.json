@@ -1,12 +1,50 @@
 {
-  "title": { "begin": "Begin", "continue": "Continue" },
+  "title": {
+    "begin": "Begin",
+    "continue": "Continue"
+  },
   "chooseSoul": "Choose your soul",
-  "avatars": { "a": "The bare-headed traveller", "b": "The traveller in the hat" },
+  "avatars": {
+    "a": "The bare-headed traveller",
+    "b": "The traveller in the hat"
+  },
   "cutsceneLine": "The gate closes behind you.",
   "skip": "Skip",
   "show": "Show",
   "notebookLine": "A new phrase is written in the notebook.",
   "nothingYet": "Nothing happens yet.",
   "chapterEnd": "Chapter 1 — Arrival. Complete.",
-  "returnToTitle": "Return to title"
+  "returnToTitle": "Return to title",
+  "menu": {
+    "notebook": "Notebook",
+    "inventory": "Inventory",
+    "map": "Map",
+    "frame": "Case Colour"
+  },
+  "notebook": {
+    "fragments": "Fragments",
+    "dreams": "Dreams",
+    "notes": "Notes",
+    "unfound": "……",
+    "notDreamed": "Not yet dreamed.",
+    "replay": "Replay",
+    "noNotes": "Nothing written yet.",
+    "times": {
+      "day": "Found by day",
+      "dusk": "Found at dusk",
+      "night": "Found at night"
+    }
+  },
+  "inventory": {
+    "empty": "Empty",
+    "nothing": "Nothing selected."
+  },
+  "map": {
+    "title": "Map of the Walled City",
+    "question": "Return to the {name}?",
+    "yes": "Yes",
+    "no": "No",
+    "next": "Next",
+    "here": "You are here"
+  }
 }

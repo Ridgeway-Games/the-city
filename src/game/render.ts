@@ -3,7 +3,7 @@ import type { ColorRole, Palette } from "./palette";
 import { drawScenery, type SceneEnv } from "./scenery";
 import { drawNpc } from "./sprites";
 import { GROUND, OBJECT, OBJECT_SIZE } from "./tiles";
-import type { Avatar, Direction, MapDef, TimeOfDay } from "./types";
+import type { Avatar, Direction, DreamShape, MapDef, TimeOfDay } from "./types";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -237,6 +237,29 @@ export function renderAvatarSelect(ctx: Ctx, pal: Palette, cursor: number) {
     }
     drawCharacter(ctx, pal, slot.x, slot.y, "down", "water_dark", { variant: i === 0 ? "a" : "b", w: AVATAR_SCALE, h: AVATAR_SCALE });
   });
+}
+
+/** One dream vignette: simple shapes on black, faded by alpha (1 = fully black). */
+export function renderDream(ctx: Ctx, pal: Palette, shapes: DreamShape[], alpha: number) {
+  rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+  for (const s of shapes) {
+    if (s.type === "rect") rect(ctx, pal, s.role, s.x, s.y, s.w, s.h);
+    else if (s.type === "pixel") rect(ctx, pal, s.role, s.x, s.y, 1, 1);
+    else if (s.type === "circle") {
+      for (let dy = -s.r; dy <= s.r; dy++) {
+        const half = Math.floor(Math.sqrt(s.r * s.r - dy * dy));
+        rect(ctx, pal, s.role, s.x - half, s.y + dy, half * 2 + 1, 1);
+      }
+    } else {
+      const steps = Math.max(Math.abs(s.x2 - s.x1), Math.abs(s.y2 - s.y1), 1);
+      for (let i = 0; i <= steps; i++) rect(ctx, pal, s.role, s.x1 + ((s.x2 - s.x1) * i) / steps, s.y1 + ((s.y2 - s.y1) * i) / steps, 1, 1);
+    }
+  }
+  if (alpha > 0) {
+    ctx.globalAlpha = Math.min(1, alpha);
+    rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ctx.globalAlpha = 1;
+  }
 }
 
 export function renderBlank(ctx: Ctx, pal: Palette) {

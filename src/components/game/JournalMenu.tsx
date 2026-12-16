@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { journalEntries, journalHint, revealedLines } from "@/game/journal";
+import { journalHint } from "@/game/journal";
+import uiCopy from "@/content/ui.json";
+import { NotebookMenu } from "./NotebookMenu";
+import { InventoryMenu } from "./InventoryMenu";
+import { CityMapMenu } from "./CityMapMenu";
 import type { Action } from "@/game/types";
 import { GAME_TITLE } from "@/game/config";
 import type { Engine } from "@/game/engine";
@@ -14,12 +18,16 @@ import {
 import copy from "@/content/journal.json";
 import frameCopy from "@/content/frames.json";
 
-type View = "menu" | "journal" | "hint" | "frame" | "custom";
+type View = "menu" | "notebook" | "inventory" | "map" | "hint" | "frame" | "custom";
+/** These screens handle their own navigation. */
+const OWN_SCREENS: readonly View[] = ["notebook", "inventory", "map"];
 
 const rootItems = [
-  { id: "journal", label: copy.journal },
+  { id: "notebook", label: uiCopy.menu.notebook },
+  { id: "inventory", label: uiCopy.menu.inventory },
+  { id: "map", label: uiCopy.menu.map },
   { id: "hint", label: copy.hint },
-  { id: "frame", label: frameCopy.title },
+  { id: "frame", label: uiCopy.menu.frame },
   { id: "resume", label: copy.resume },
 ] as const;
 const frameOptions = frameCopy.options as { id: FrameTheme; label: string }[];
@@ -45,7 +53,6 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
   const [draft, setDraft] = useState<FramePreference>(frame);
   const [saved, setSaved] = useState<FramePreference>(frame);
   const panelRef = useRef<HTMLElement>(null);
-  const entries = journalEntries(ids);
 
   useEffect(() => () => onPreview(null), [onPreview]);
 
@@ -159,13 +166,13 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
       if (view === "custom") cancelCustom();
       else if (view === "frame") cancelFrame();
       else {
-        setCursor(view === "journal" ? 0 : 1);
+        setCursor(rootItems.findIndex((item) => item.id === view));
         setView("menu");
       }
       return true;
     }
 
-    if (view === "journal" || view === "hint") return true;
+    if (view === "hint") return true;
     if (view === "menu") {
       if (action === "confirm") activateRoot(cursor);
       else if (action === "up" || action === "left") setCursor((cursor + rootItems.length - 1) % rootItems.length);
@@ -193,12 +200,22 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     return true;
   }, [view, cursor, customRow, draft, activateRoot, chooseFrameOption, previewFrameOption, cancelCustom, cancelFrame, chooseCustomRow, setCustomColour]);
 
+  const ownScreen = OWN_SCREENS.includes(view);
   useEffect(() => {
+    if (ownScreen) return;
     engine.setMenuActionHandler(handleAction);
     return () => engine.setMenuActionHandler(null);
-  }, [engine, handleAction]);
+  }, [engine, handleAction, ownScreen]);
+  const backToMenu = useCallback(() => {
+    setCursor(rootItems.findIndex((item) => item.id === view));
+    setView("menu");
+  }, [view]);
 
-  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : view === "menu" ? GAME_TITLE : copy[view];
+  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : view === "hint" ? copy.hint : GAME_TITLE;
+
+  if (view === "notebook") return <NotebookMenu engine={engine} onBack={backToMenu} />;
+  if (view === "inventory") return <InventoryMenu engine={engine} onBack={backToMenu} />;
+  if (view === "map") return <CityMapMenu engine={engine} onBack={backToMenu} />;
 
   return (
     <div className="journal-shade">
@@ -226,10 +243,9 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
           >{item.label}</Button>)}
         </div>}
 
-        {(view === "journal" || view === "hint") && <>
+        {view === "hint" && <>
           <div className="journal-scroll" aria-live="polite">
-            <p className="journal-thoughts">{view === "hint" ? journalHint(ids) : entries.length ? entries.map((entry) => `- ${entry}`).join("\n") : copy.empty}</p>
-            {view === "journal" && ids.length > 0 && <div className="journal-sources"><h2>{copy.sources}</h2>{revealedLines(ids).map((line) => <p key={line.id}>{line.text}</p>)}</div>}
+            <p className="journal-thoughts">{journalHint(ids, engine.state)}</p>
           </div>
           <div className="journal-footer"><Button variant="ghost" className="journal-button" data-cursor="true" onClick={() => setView("menu")}>{copy.back}</Button></div>
         </>}

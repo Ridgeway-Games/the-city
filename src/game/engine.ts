@@ -1,16 +1,16 @@
-import { AFTER_CUTSCENE_MAP_ID, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
+import { AFTER_CUTSCENE_MAP_ID, DREAM_FADE_MS, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
 import { dialogueSet, findDialogue, resolveGoto } from "./dialogue";
 import { meetsRequirements, setFlag } from "./flags";
 import { Input } from "./input";
 import { getMap, interactableAt, isBlocked, mapIds, npcCovers, npcNow, pickVariant, regionIds } from "./maps";
 import { getPalette, PALETTE_NAMES, resolvePalette, type PaletteName } from "./palette";
-import { renderAvatarSelect, renderBlank, renderTitle, renderWorld } from "./render";
+import { renderAvatarSelect, renderBlank, renderDream, renderTitle, renderWorld } from "./render";
 import { clearSave, createInitialState, load, save } from "./state";
 import { playSfx } from "./audio";
 import { rememberLine } from "./journal";
-import { fragments, items, showables, type Showable } from "./collection";
+import { cityMap, dreams, fragments, items, notesFor, showables, type Showable } from "./collection";
 import uiCopy from "../content/ui.json";
-import type { Action, Avatar, DialogueChoice, DialogueNode, Direction, GameMode, GameState, Gives, TimeOfDay } from "./types";
+import type { Action, Avatar, DialogueChoice, DialogueNode, Direction, Dream, GameMode, GameState, Gives, TimeOfDay } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
   up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
@@ -67,6 +67,18 @@ interface Talk {
   action: string | null;
 }
 
+/** A dream being played: each vignette fades in, waits to be read, and fades out. */
+interface DreamRun {
+  dream: Dream;
+  index: number;
+  chars: number;
+  phase: "in" | "show" | "out";
+  /** 0 to 1 progress through the current fade. */
+  t: number;
+  /** Replays from the notebook give nothing new. */
+  replay: boolean;
+}
+
 export class Engine {
   readonly input = new Input();
   state: GameState = createInitialState();
@@ -74,6 +86,7 @@ export class Engine {
   private move: { fromX: number; fromY: number; t: number } | null = null;
   private run: LineRun | null = null;
   private talk: Talk | null = null;
+  private dreaming: DreamRun | null = null;
   private choices: DialogueChoice[] = [];
   private showItems: Showable[] = [];
   private cursor = 0;
@@ -109,7 +122,8 @@ export class Engine {
 
   toggleMenu(): void {
     if (this.mode === "menu") this.mode = this.resumeMode;
-    else if (this.mode === "avatar" || this.mode === "cutscene") return;
+    // The menu never opens during dialogue, dreams or transitions.
+    else if (this.mode !== "title" && (this.mode !== "playing" || this.fade)) return;
     else {
       this.resumeMode = this.mode;
       this.mode = "menu";
@@ -129,6 +143,11 @@ export class Engine {
   /** True while the player is between two tiles. */
   get isMoving(): boolean {
     return this.move !== null;
+  }
+
+  /** True during a fade between times of day or places. */
+  get isFading(): boolean {
+    return this.fade !== null;
   }
 
   /** The mode being shown: the one underneath while the menu is open. */
@@ -212,7 +231,7 @@ export class Engine {
 
   update(dt: number): void {
     const actions = this.input.consume();
-    if (actions.includes("select") && this.mode !== "avatar" && this.mode !== "cutscene") {
+    if (actions.includes("select")) {
       this.toggleMenu();
       return;
     }
@@ -243,7 +262,8 @@ export class Engine {
       }
     } else if (this.mode === "cutscene") {
       if (confirm || cancel) this.completeCutscene();
-    } else if (this.mode === "ending") {
+    } else if (this.mode === "dream") this.updateDream(dt, confirm || cancel);
+    else if (this.mode === "ending") {
       if (confirm) this.returnToTitle();
     } else if (this.mode === "playing") this.updatePlaying(dt, actions);
     else if (this.mode === "dialogue") this.updateDialogue(dt, actions);
@@ -399,6 +419,7 @@ export class Engine {
       if (this.state.fragments.includes(id)) continue;
       this.state.fragments.push(id);
       if (this.talk) this.talk.gotFragment = true;
+      playSfx("clueAdded");
     }
     for (const id of gives?.items ?? []) if (!this.state.inventory.includes(id)) this.state.inventory.push(id);
   }
@@ -490,11 +511,81 @@ export class Engine {
     if (!action) return;
     if (action === "rest") this.rest();
     else if (action === "gate") playSfx("gateOpen");
-    else {
-      // Dreams arrive in a later stage.
-      this.talk = { set: "", node: null, gotFragment: false, action: null };
-      this.say([uiCopy.nothingYet], {}, () => this.finishTalk());
+    else if (action.startsWith("dream:")) this.startDream(action.slice(6), false);
+  }
+
+  // ---- Dreams ----
+
+  /** Dreams are read only at night; a replay from the notebook may play at any time. */
+  private startDream(id: string, replay: boolean): boolean {
+    const dream = dreams.find((d) => d.id === id);
+    if (!dream || (!replay && this.state.time !== "night")) return false;
+    this.dreaming = { dream, index: 0, chars: 0, phase: "in", t: 0, replay };
+    this.mode = "dream";
+    playSfx("dreamStart");
+    return true;
+  }
+
+  /** From the notebook: plays a dream already read. */
+  replayDream(id: string): boolean {
+    if (this.mode !== "menu" || this.resumeMode !== "playing" || !this.state.dreamsRead.includes(id)) return false;
+    const started = this.startDream(id, true);
+    this.emit();
+    return started;
+  }
+
+  private updateDream(dt: number, advance: boolean): void {
+    const d = this.dreaming;
+    if (!d) {
+      this.mode = "playing";
+      return;
     }
+    const text = d.dream.vignettes[d.index]?.text ?? "";
+    if (d.phase === "show") {
+      d.chars = Math.min(text.length, d.chars + (dt / 1000) * TEXT_SPEED_CPS);
+      if (!advance) return;
+      if (d.chars < text.length) d.chars = text.length;
+      else {
+        d.phase = "out";
+        d.t = 0;
+      }
+      return;
+    }
+    d.t += dt / DREAM_FADE_MS;
+    if (d.t < 1) return;
+    d.t = 0;
+    if (d.phase === "in") d.phase = "show";
+    else if (d.index < d.dream.vignettes.length - 1) {
+      d.index++;
+      d.chars = 0;
+      d.phase = "in";
+    } else this.endDream(d);
+  }
+
+  /** The player wakes where they stood; a first reading leaves a fragment behind. */
+  private endDream(d: DreamRun): void {
+    this.dreaming = null;
+    this.mode = "playing";
+    this.fade = { t: 0.5, from: this.state.time };
+    if (d.replay) return;
+    if (!this.state.dreamsRead.includes(d.dream.id)) this.state.dreamsRead.push(d.dream.id);
+    this.talk = { set: "", node: null, gotFragment: false, action: null };
+    this.apply(undefined, { fragments: [d.dream.fragment] });
+    this.finishTalk();
+  }
+
+  // ---- Map travel ----
+
+  /** From the map screen: fades and places the player at a revealed region's entry. */
+  travelTo(regionId: string): boolean {
+    const region = cityMap.regions.find((r) => r.id === regionId);
+    if (this.mode !== "menu" || this.resumeMode !== "playing") return false;
+    if (!region || region.unknown || !region.mapId || !region.entry || !this.state.revealedRegions.includes(regionId)) return false;
+    this.placeAt(region.mapId, region.entry.x, region.entry.y, region.entry.facing);
+    this.mode = "playing";
+    this.fade = { t: 0.5, from: this.state.time };
+    this.emit();
+    return true;
   }
 
   private updateDialogue(dt: number, actions: Action[]): void {
@@ -576,6 +667,7 @@ export class Engine {
     this.hasSave = false;
     this.talk = null;
     this.run = null;
+    this.dreaming = null;
     this.move = null;
     this.fade = null;
     this.cursor = 0;
@@ -587,9 +679,10 @@ export class Engine {
 
   snapshot(): UiSnapshot {
     const d = this.run;
-    const line = d ? (d.lines[d.line] ?? "") : "";
-    const chars = d ? Math.floor(d.chars) : 0;
     const live = this.liveMode;
+    const dream = live === "dream" ? this.dreaming : null;
+    const line = dream ? (dream.phase === "show" ? (dream.dream.vignettes[dream.index]?.text ?? "") : "") : d ? (d.lines[d.line] ?? "") : "";
+    const chars = dream ? Math.floor(dream.chars) : d ? Math.floor(d.chars) : 0;
     const options =
       live === "title" ? this.titleOptions()
       : live === "avatar" ? [...AVATARS]
@@ -598,10 +691,11 @@ export class Engine {
       : [];
     return {
       mode: this.mode,
-      paletteName: this.paletteName,
+      // Dreams are always drawn in the night palette.
+      paletteName: dream ? "night" : this.paletteName,
       text: line.slice(0, chars),
       textDone: chars >= line.length,
-      hasMore: d ? d.line < d.lines.length - 1 : false,
+      hasMore: dream ? dream.index < dream.dream.vignettes.length - 1 : d ? d.line < d.lines.length - 1 : false,
       speaker: d?.speaker ?? "",
       silent: d?.silent ?? false,
       options,
@@ -613,6 +707,7 @@ export class Engine {
   }
 
   private emit(): void {
+    this.state.notes = notesFor(this.state.flags);
     // Dusk's running clock is saved once a second, not every frame.
     const stateKey = JSON.stringify({ ...this.state, duskMs: Math.floor(this.state.duskMs / 1000) });
     if (stateKey !== this.savedKey && !isPreGame(this.liveMode)) {
@@ -632,6 +727,11 @@ export class Engine {
     if (live === "title") return renderTitle(ctx, pal);
     if (live === "avatar") return renderAvatarSelect(ctx, pal, this.cursor);
     if (live === "cutscene") return renderBlank(ctx, pal);
+    if (live === "dream" && this.dreaming) {
+      const d = this.dreaming;
+      const alpha = d.phase === "in" ? 1 - d.t : d.phase === "out" ? d.t : 0;
+      return renderDream(ctx, getPalette("night"), d.dream.vignettes[d.index]?.shapes ?? [], alpha);
+    }
     const p = this.state.player;
     let px = p.x * TILE_SIZE, py = p.y * TILE_SIZE;
     if (this.move) {

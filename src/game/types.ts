@@ -1,3 +1,4 @@
+export type { CityRegion, Dream, DreamShape } from "./schema";
 export type { DialogueChoice, DialogueNode, ExitDef, Gives, Interactable, InteractableVariant, MapDef, NpcDef } from "./schema";
 
 export type Direction = "up" | "down" | "left" | "right";
@@ -5,7 +6,7 @@ export type Action = Direction | "confirm" | "cancel" | "select";
 export type TimeOfDay = "day" | "dusk" | "night";
 export type Avatar = "a" | "b";
 
-export type GameMode = "title" | "avatar" | "cutscene" | "playing" | "dialogue" | "choice" | "show" | "ending" | "menu";
+export type GameMode = "title" | "avatar" | "cutscene" | "playing" | "dialogue" | "choice" | "show" | "dream" | "ending" | "menu";
 
 /** The whole persistent game state. Must stay JSON-serialisable. */
 export interface GameState {

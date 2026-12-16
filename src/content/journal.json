@@ -55,5 +55,64 @@
       "requires": [],
       "text": "Follow the path south and speak to the keeper in the amber cloak."
     }
+  ],
+  "chapterHints": [
+    {
+      "when": [
+        "fence_open"
+      ],
+      "text": "The small gate in the east stands open. Walk through it."
+    },
+    {
+      "when": [
+        "fence_hinted",
+        "time:night"
+      ],
+      "text": "Show the small gate in the east what you were given."
+    },
+    {
+      "when": [
+        "fence_hinted"
+      ],
+      "text": "The small gate in the east waits for night. Rest until dark."
+    },
+    {
+      "when": [
+        "has:invited",
+        "time:night"
+      ],
+      "text": "Show the gatekeeper what the grindstone told you."
+    },
+    {
+      "when": [
+        "has:invited"
+      ],
+      "text": "Rest until night, then show the gatekeeper what the grindstone told you."
+    },
+    {
+      "when": [
+        "listening",
+        "time:night"
+      ],
+      "text": "The grindstone in the gatehouse has a lot to say after the bell."
+    },
+    {
+      "when": [
+        "listening"
+      ],
+      "text": "Rest on the bench or the cot until dark."
+    },
+    {
+      "when": [
+        "met_gatekeeper"
+      ],
+      "text": "Show the gatekeeper three of the phrases the townsfolk gave you."
+    },
+    {
+      "when": [
+        "chapter_started"
+      ],
+      "text": "Speak to everyone in the yard, twice. Then find the gatekeeper."
+    }
   ]
 }

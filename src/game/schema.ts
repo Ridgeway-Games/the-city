@@ -140,6 +140,54 @@ export const fragmentsSchema = z.array(
 );
 export const itemsSchema = z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), dev: z.boolean().optional() }));
 
+const role = z.enum([
+  "ink", "shadow", "stone", "chalk", "paper", "grass_dark", "grass_mid", "grass_light", "field",
+  "earth_dark", "earth_mid", "clay", "water_dark", "water", "sky", "accent",
+]);
+const n = z.number();
+/** Dream shapes, in the 160 × 144 screen, coloured by night palette role. */
+const shape = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("rect"), role, x: n, y: n, w: n, h: n }),
+  z.object({ type: z.literal("circle"), role, x: n, y: n, r: n }),
+  z.object({ type: z.literal("line"), role, x1: n, y1: n, x2: n, y2: n }),
+  z.object({ type: z.literal("pixel"), role, x: n, y: n }),
+]);
+export const dreamsSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    /** The fragment given when the dream is first read. */
+    fragment: z.string(),
+    vignettes: z.array(z.object({ text: z.string(), shapes: z.array(shape) })).length(4),
+  }),
+);
+export const notesSchema = z.array(z.object({ id: z.string(), flag: z.string(), text: z.string() }));
+
+const point = z.tuple([n, n]);
+export const cityMapSchema = z.object({
+  /** Outline of the city wall. */
+  wall: z.array(point).min(3),
+  gate: z.object({ x: n, y: n }),
+  /** Where the "Next" arrow sits once the east gate is open. */
+  next: z.object({ x: n, y: n }),
+  regions: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        points: z.array(point).min(3),
+        mapId: z.string().optional(),
+        entry: z.object({ x: z.number().int(), y: z.number().int(), facing: direction }).optional(),
+        unknown: z.boolean(),
+      }),
+    )
+    .refine((regions) => regions.every((r) => r.unknown || (r.mapId && r.entry)), { message: "A known region needs a mapId and an entry" }),
+});
+export const hintsSchema = z.array(z.object({ when: ids, text: z.string() }));
+
+export type Dream = z.infer<typeof dreamsSchema>[number];
+export type DreamShape = z.infer<typeof shape>;
+export type CityRegion = z.infer<typeof cityMapSchema>["regions"][number];
 export type DialogueNode = z.infer<typeof dialogueNodeSchema>;
 export type DialogueChoice = z.infer<typeof choice>;
 export type Gives = z.infer<typeof gives>;

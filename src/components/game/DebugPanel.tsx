@@ -42,7 +42,7 @@ export function DebugPanel({ engine }: { engine: Engine }) {
         <strong>Debug</strong>
         <button type="button" className={btn} onClick={() => setOpen(false)}>Close</button>
       </div>
-      <p data-testid="debug-status">{s.mapId} ({s.player.x}, {s.player.y}) · {s.time} · {engine.isMoving ? "moving" : engine.mode} · {s.player.facing}</p>
+      <p data-testid="debug-status">{s.mapId} ({s.player.x}, {s.player.y}) · {s.time} · {engine.isMoving ? "moving" : engine.isFading ? "fading" : engine.mode} · {s.player.facing}</p>
 
       <div className="flex gap-1" role="group" aria-label="Time of day">
         {TIMES.map((t) => <button key={t} type="button" className={btn} aria-pressed={s.time === t} onClick={() => { engine.debugSetTime(t); refresh(); }}>{t}</button>)}
