@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/game/config";
+import { GAME_TITLE, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
+import { AVATAR_SCALE, AVATAR_SLOTS } from "@/game/render";
 import { getPalette } from "@/game/palette";
 import { TouchControls } from "./TouchControls";
 import { JournalMenu } from "./JournalMenu";
+import { OpeningCutscene } from "./OpeningCutscene";
+import { ShowPicker } from "./ShowPicker";
+import { DebugPanel } from "./DebugPanel";
+import uiCopy from "@/content/ui.json";
 import { Button } from "@/components/ui/button";
 import {
   defaultFramePreference,
@@ -14,6 +19,8 @@ import {
 } from "@/lib/frame";
 import journalCopy from "@/content/journal.json";
 import frameCopy from "@/content/frames.json";
+
+const titleLabels: Record<string, string> = uiCopy.title;
 
 export function GameScreen() {
   const [engine] = useState(() => new Engine());
@@ -94,9 +101,6 @@ export function GameScreen() {
             <div
               className="game-frame"
               style={{ width: SCREEN_WIDTH * scale, height: SCREEN_HEIGHT * scale }}
-              onPointerDown={() => {
-                if (ui.mode === "title") engine.input.press("confirm");
-              }}
             >
               <canvas
                 ref={canvasRef}
@@ -111,14 +115,46 @@ export function GameScreen() {
               >
                 {ui.mode === "title" && (
                   <div className="title-screen">
-                    <div className="title-name">{journalCopy.title}</div>
-                    <div className="title-hint">{journalCopy.titleHint}</div>
+                    <div className="title-name">{GAME_TITLE}</div>
+                    <div className="game-options" role="menu">
+                      {ui.options.map((id, index) => <button
+                        key={id} type="button" role="menuitem" className="game-option" tabIndex={-1}
+                        data-cursor={ui.cursor === index}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => engine.chooseTitle(index)}
+                      >{titleLabels[id] ?? id}</button>)}
+                    </div>
                   </div>
                 )}
+                {ui.mode === "avatar" && (
+                  <div className="avatar-screen">
+                    <div className="avatar-heading">{uiCopy.chooseSoul}</div>
+                    {AVATAR_SLOTS.map((slot, index) => <button
+                      key={index} type="button" className="avatar-pick" tabIndex={-1}
+                      aria-label={index === 0 ? uiCopy.avatars.a : uiCopy.avatars.b}
+                      aria-pressed={ui.cursor === index}
+                      style={{ left: slot.x - 4, top: slot.y - 4, width: 16 * AVATAR_SCALE + 8, height: 16 * AVATAR_SCALE + 8 }}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => engine.pickAvatar(index === 0 ? "a" : "b")}
+                    />)}
+                  </div>
+                )}
+                {ui.mode === "cutscene" && <OpeningCutscene avatar={ui.avatar ?? "a"} onComplete={() => engine.completeCutscene()} />}
                 {ui.mode === "dialogue" && (
                   <div className="dialogue-box" role="dialog" aria-live="polite">
-                    <p>{ui.text}</p>
+                    {ui.speaker && <span className="dialogue-speaker">{ui.speaker}</span>}
+                    <p className={ui.silent ? "is-silent" : undefined}>{ui.text}</p>
                     {ui.textDone && ui.hasMore && <span className="dialogue-arrow" aria-hidden />}
+                  </div>
+                )}
+                {ui.mode === "choice" && (
+                  <div className="dialogue-box has-choices" role="menu">
+                    {ui.options.map((label, index) => <button
+                      key={`${index}-${label}`} type="button" role="menuitem" className="game-option" tabIndex={-1}
+                      data-cursor={ui.cursor === index}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => engine.chooseOption(index)}
+                    >{label}</button>)}
                   </div>
                 )}
               </div>
@@ -129,6 +165,8 @@ export function GameScreen() {
         <div className="select-row"><Button variant="ghost" className="select-button" aria-label={journalCopy.select} aria-expanded={ui.mode === "menu"} onClick={closeMenu}>{journalCopy.select}</Button></div>
         {touch && <TouchControls input={engine.input} />}
       </div>
+      {ui.mode === "show" && <ShowPicker options={ui.options} cursor={ui.cursor} onChoose={(i) => engine.chooseShow(i)} onCancel={() => engine.cancelShow()} />}
+      {import.meta.env.DEV && <DebugPanel engine={engine} />}
       {ui.mode === "menu" && <JournalMenu
         ids={ui.discovered}
         onClose={closeMenu}

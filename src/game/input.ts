@@ -46,6 +46,8 @@ export class Input {
 
   attachKeyboard(target: Window): () => void {
     const down = (e: KeyboardEvent) => {
+      // Typing in a form field (the debug panel) never drives the game.
+      if (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       const dev = this.devHandlers[e.code];
       if (dev && !e.repeat) {
         dev();

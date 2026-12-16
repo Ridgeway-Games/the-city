@@ -1,18 +1,27 @@
-import { MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE } from "./config";
-import { findDialogue } from "./dialogue";
-import { setFlag } from "./flags";
+import { AFTER_CUTSCENE_MAP_ID, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
+import { dialogueSet, findDialogue, nodeById } from "./dialogue";
+import { meetsRequirements, setFlag } from "./flags";
 import { Input } from "./input";
-import { getMap, isBlocked } from "./maps";
-import { getPalette, PALETTE_NAMES, type PaletteName } from "./palette";
-import { renderTitle, renderWorld } from "./render";
-import { createInitialState, load, save } from "./state";
+import { getMap, interactableAt, isBlocked, mapIds, npcCovers, npcNow, pickVariant, regionIds } from "./maps";
+import { getPalette, PALETTE_NAMES, resolvePalette, type PaletteName } from "./palette";
+import { renderAvatarSelect, renderBlank, renderTitle, renderWorld } from "./render";
+import { clearSave, createInitialState, load, save } from "./state";
 import { playSfx } from "./audio";
 import { rememberLine } from "./journal";
-import type { Action, DialogueNode, Direction, GameMode, GameState } from "./types";
+import { fragments, items, showables, type Showable } from "./collection";
+import uiCopy from "../content/ui.json";
+import type { Action, Avatar, DialogueChoice, DialogueNode, Direction, GameMode, GameState, Gives, TimeOfDay } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
   up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
 };
+const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
+const NEXT_TIME: Record<TimeOfDay, TimeOfDay> = { day: "dusk", dusk: "night", night: "day" };
+const AVATARS: Avatar[] = ["a", "b"];
+
+function isPreGame(mode: GameMode): boolean {
+  return mode === "title" || mode === "avatar" || mode === "cutscene";
+}
 
 /** What the React UI needs to draw overlays. */
 export interface UiSnapshot {
@@ -21,13 +30,36 @@ export interface UiSnapshot {
   text: string;
   textDone: boolean;
   hasMore: boolean;
+  speaker: string;
+  /** Narrated lines: italics, no speaker name. */
+  silent: boolean;
+  /** Title item ids, avatar ids, choice labels or Show picker labels, by mode. */
+  options: string[];
+  cursor: number;
+  avatar: Avatar | null;
+  time: TimeOfDay;
   discovered: string[];
 }
 
-interface DialogueRun {
-  node: DialogueNode;
+/** Lines being typed out, and what happens once they have been read. */
+interface LineRun {
+  lines: string[];
   line: number;
   chars: number;
+  speaker: string;
+  silent: boolean;
+  /** Set for a dialogue node's own lines, which the journal remembers. */
+  nodeId: string | null;
+  then: () => void;
+}
+
+/** One conversation with an NPC or an interactable, from first line to last. */
+interface Talk {
+  /** Dialogue key the conversation belongs to ("" for interactables). */
+  set: string;
+  node: DialogueNode | null;
+  gotFragment: boolean;
+  action: string | null;
 }
 
 export class Engine {
@@ -35,7 +67,14 @@ export class Engine {
   state: GameState = createInitialState();
   mode: GameMode = "title";
   private move: { fromX: number; fromY: number; t: number } | null = null;
-  private dialogue: DialogueRun | null = null;
+  private run: LineRun | null = null;
+  private talk: Talk | null = null;
+  private choices: DialogueChoice[] = [];
+  private showItems: Showable[] = [];
+  private cursor = 0;
+  private fade: { t: number; from: TimeOfDay } | null = null;
+  private npcFacing: Record<string, Direction> = {};
+  private hasSave = false;
   private paletteOverride: PaletteName | null = null;
   private listeners = new Set<(s: UiSnapshot) => void>();
   private lastSnapKey = "";
@@ -50,16 +89,22 @@ export class Engine {
 
   restore(): void {
     const saved = load();
-    if (saved) this.state = saved;
+    if (saved) {
+      this.state = saved;
+      this.hasSave = true;
+      if (this.mode === "title") this.cursor = this.titleOptions().indexOf("continue");
+    }
     this.emit();
   }
 
   persist(): void {
     save(this.state);
+    this.hasSave = true;
   }
 
   toggleMenu(): void {
     if (this.mode === "menu") this.mode = this.resumeMode;
+    else if (this.mode === "avatar" || this.mode === "cutscene") return;
     else {
       this.resumeMode = this.mode;
       this.mode = "menu";
@@ -69,14 +114,30 @@ export class Engine {
 
   constructor() {
     this.input.onDevKey("KeyP", () => this.cyclePalette());
+    this.input.onDevKey("KeyT", () => this.cycleTime());
   }
 
   get map() {
     return getMap(this.state.mapId);
   }
 
+  /** True while the player is between two tiles. */
+  get isMoving(): boolean {
+    return this.move !== null;
+  }
+
+  /** The mode being shown: the one underneath while the menu is open. */
+  private get liveMode(): GameMode {
+    return this.mode === "menu" ? this.resumeMode : this.mode;
+  }
+
+  /** During the first half of a fade the old time of day is still on screen. */
+  private get shownTime(): TimeOfDay {
+    return this.fade && this.fade.t < 0.5 ? this.fade.from : this.state.time;
+  }
+
   get paletteName(): PaletteName {
-    return this.paletteOverride ?? this.map.palette ?? "day";
+    return this.paletteOverride ?? resolvePalette(this.map.palette, this.shownTime);
   }
 
   subscribe(fn: (s: UiSnapshot) => void): () => void {
@@ -91,9 +152,61 @@ export class Engine {
     this.paletteOverride = PALETTE_NAMES[(i + 1) % PALETTE_NAMES.length] ?? "day";
   }
 
+  /** Dev: step the time of day. */
+  cycleTime(): void {
+    this.setTime(NEXT_TIME[this.state.time]);
+    this.emit();
+  }
+
+  // ---- Title, avatar and cutscene ----
+
+  private titleOptions(): string[] {
+    return this.hasSave ? ["begin", "continue"] : ["begin"];
+  }
+
+  chooseTitle(index: number): void {
+    if (this.mode !== "title") return;
+    const id = this.titleOptions()[index];
+    if (id === "continue") {
+      this.mode = "playing";
+      this.reveal();
+    } else if (id === "begin") {
+      this.mode = "avatar";
+      this.cursor = 0;
+    }
+    this.emit();
+  }
+
+  /** A new game starts here; any earlier save is replaced once play begins. */
+  pickAvatar(avatar: Avatar): void {
+    if (this.mode !== "avatar") return;
+    this.state = { ...createInitialState(), avatar };
+    this.fade = null;
+    this.mode = "cutscene";
+    this.emit();
+  }
+
+  completeCutscene(): void {
+    if (this.mode !== "cutscene") return;
+    const map = getMap(AFTER_CUTSCENE_MAP_ID);
+    this.placeAt(map.id, map.spawn.x, map.spawn.y, map.spawn.facing);
+    this.mode = "playing";
+    this.emit();
+  }
+
+  private moveCursor(actions: Action[], count: number): void {
+    if (count === 0) return;
+    for (const a of actions) {
+      if (a === "up" || a === "left") this.cursor = (this.cursor + count - 1) % count;
+      else if (a === "down" || a === "right") this.cursor = (this.cursor + 1) % count;
+    }
+  }
+
+  // ---- Frame update ----
+
   update(dt: number): void {
     const actions = this.input.consume();
-    if (actions.includes("select")) {
+    if (actions.includes("select") && this.mode !== "avatar" && this.mode !== "cutscene") {
       this.toggleMenu();
       return;
     }
@@ -106,15 +219,45 @@ export class Engine {
       if (actions.includes("cancel") && !cancelHandled) this.toggleMenu();
       return;
     }
+    if (this.fade) {
+      this.fade.t += dt / TIME_FADE_MS;
+      if (this.fade.t >= 1) this.fade = null;
+    }
+    const confirm = actions.includes("confirm");
+    const cancel = actions.includes("cancel");
     if (this.mode === "title") {
-      if (actions.length) this.mode = "playing";
+      this.moveCursor(actions, this.titleOptions().length);
+      if (confirm) this.chooseTitle(this.cursor);
+    } else if (this.mode === "avatar") {
+      this.moveCursor(actions, AVATARS.length);
+      if (confirm) this.pickAvatar(AVATARS[this.cursor] ?? "a");
+      else if (cancel) {
+        this.mode = "title";
+        this.cursor = 0;
+      }
+    } else if (this.mode === "cutscene") {
+      if (confirm || cancel) this.completeCutscene();
     } else if (this.mode === "playing") this.updatePlaying(dt, actions);
     else if (this.mode === "dialogue") this.updateDialogue(dt, actions);
+    else if (this.mode === "choice") {
+      this.moveCursor(actions, this.choices.length);
+      if (confirm) this.chooseOption(this.cursor);
+      else if (cancel) this.finishTalk();
+    } else if (this.mode === "show") {
+      this.moveCursor(actions, this.showItems.length);
+      if (confirm) this.chooseShow(this.cursor);
+      else if (cancel) this.cancelShow();
+    }
     this.emit();
   }
 
   private updatePlaying(dt: number, actions: Action[]): void {
     const p = this.state.player;
+    // Dusk only runs down while the player is free to walk.
+    if (this.state.time === "dusk") {
+      this.state.duskMs += dt;
+      if (this.state.duskMs >= DUSK_DURATION_MS) this.setTime("night");
+    }
     if (this.move) {
       this.move.t += dt / MOVE_DURATION_MS;
       if (this.move.t >= 1) {
@@ -123,7 +266,7 @@ export class Engine {
       } else return;
     }
     if (actions.includes("confirm")) {
-      this.tryTalk();
+      this.tryInteract();
       return;
     }
     const tapped = actions.filter((a): a is Direction => a in DELTA).pop();
@@ -131,80 +274,313 @@ export class Engine {
     if (!dir) return;
     p.facing = dir;
     const [dx, dy] = DELTA[dir];
-    if (!isBlocked(this.map, p.x + dx, p.y + dy)) {
+    if (!isBlocked(this.map, p.x + dx, p.y + dy, this.state.time)) {
       this.move = { fromX: p.x, fromY: p.y, t: 0 };
       p.x += dx;
       p.y += dy;
     }
   }
 
+  // ---- Maps, regions and time ----
+
+  private reveal(): void {
+    const region = this.map.region;
+    if (region && !this.state.revealedRegions.includes(region)) this.state.revealedRegions.push(region);
+  }
+
+  private placeAt(mapId: string, x: number, y: number, facing?: Direction): void {
+    const p = this.state.player;
+    this.state.mapId = mapId;
+    this.paletteOverride = null;
+    this.npcFacing = {};
+    this.move = null;
+    p.x = x;
+    p.y = y;
+    if (facing) p.facing = facing;
+    this.reveal();
+  }
+
   private checkExit(): void {
     const p = this.state.player;
     const exit = this.map.exits.find((e) => e.x === p.x && e.y === p.y);
-    if (!exit) return;
-    this.state.mapId = exit.toMap;
-    this.paletteOverride = null;
-    p.x = exit.toX;
-    p.y = exit.toY;
-    if (exit.facing) p.facing = exit.facing;
+    if (exit) this.placeAt(exit.toMap, exit.toX, exit.toY, exit.facing);
   }
 
-  private tryTalk(): void {
+  private setTime(next: TimeOfDay, fade = true): void {
+    if (next === this.state.time) return;
+    this.fade = fade ? { t: 0, from: this.state.time } : null;
+    this.state.time = next;
+    this.state.duskMs = 0;
+    this.npcFacing = {};
+    this.paletteOverride = null;
+  }
+
+  /** Day → dusk → night, and resting at night returns to day. */
+  rest(): void {
+    this.setTime(NEXT_TIME[this.state.time]);
+  }
+
+  // ---- Conversations ----
+
+  private tryInteract(): void {
     const p = this.state.player;
     const [dx, dy] = DELTA[p.facing];
-    const npc = this.map.npcs.find((n) => n.x === p.x + dx && n.y === p.y + dy);
-    if (!npc) return;
-    const node = findDialogue(npc.dialogue, this.state.flags);
-    if (!node || node.lines.length === 0) return;
-    const opposite: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
-    npc.facing = opposite[p.facing];
-    this.dialogue = { node, line: 0, chars: 0 };
+    const fx = p.x + dx, fy = p.y + dy;
+    const time = this.state.time;
+    // An NPC in front of the player comes first, then an interactable.
+    const npc = this.map.npcs.find((n) => npcCovers(n, time, fx, fy));
+    if (npc) {
+      const set = npcNow(npc, time).dialogue;
+      const node = findDialogue(set, this.state);
+      if (!node) return;
+      this.npcFacing[npc.id] = OPPOSITE[p.facing];
+      this.talk = { set, node, gotFragment: false, action: null };
+      playSfx("talk");
+      this.startNode(node);
+      return;
+    }
+    const thing = interactableAt(this.map, fx, fy);
+    const variant = thing && pickVariant(thing, this.state);
+    if (!variant) return;
+    this.talk = { set: "", node: null, gotFragment: false, action: variant.action ?? null };
+    this.say(variant.lines, {}, () => {
+      this.apply(variant.sets, variant.gives);
+      this.finishTalk();
+    });
+  }
+
+  private say(lines: string[], who: { speaker?: string | undefined; silent?: boolean | undefined; nodeId?: string }, then: () => void): void {
+    if (lines.length === 0) {
+      then();
+      return;
+    }
+    const silent = who.silent ?? false;
+    this.run = { lines, line: 0, chars: 0, speaker: silent ? "" : (who.speaker ?? ""), silent, nodeId: who.nodeId ?? null, then };
     this.mode = "dialogue";
-    playSfx("talk");
+  }
+
+  private startNode(node: DialogueNode): void {
+    if (this.talk) this.talk.node = node;
+    this.say(node.lines, { speaker: node.speaker, silent: node.silent, nodeId: node.id }, () => {
+      this.apply(node.sets, node.gives);
+      this.openChoices(node);
+    });
+  }
+
+  /** Sets flags and hands over fragments and items, each id once only. */
+  private apply(sets: string[] | undefined, gives: Gives | undefined): void {
+    for (const f of sets ?? []) setFlag(this.state.flags, f);
+    for (const id of gives?.fragments ?? []) {
+      if (this.state.fragments.includes(id)) continue;
+      this.state.fragments.push(id);
+      if (this.talk) this.talk.gotFragment = true;
+    }
+    for (const id of gives?.items ?? []) if (!this.state.inventory.includes(id)) this.state.inventory.push(id);
+  }
+
+  private canShow(): Showable[] {
+    return showables(this.state.fragments, this.state.inventory);
+  }
+
+  private openChoices(node: DialogueNode): void {
+    // A Show choice is only offered when there is something to show.
+    const list = (node.choices ?? []).filter(
+      (c) => meetsRequirements(this.state, c.requires) && (!c.show || this.canShow().length > 0),
+    );
+    if (list.length === 0) {
+      this.finishTalk();
+      return;
+    }
+    this.choices = list;
+    this.cursor = 0;
+    this.mode = "choice";
+  }
+
+  chooseOption(index: number): void {
+    const choice = this.choices[index];
+    const node = this.talk?.node;
+    if (this.mode !== "choice" || !choice) return;
+    if (choice.show) {
+      this.apply(choice.sets, undefined);
+      this.showItems = this.canShow();
+      this.cursor = 0;
+      this.mode = "show";
+      this.emit();
+      return;
+    }
+    this.say(choice.lines ?? [], { speaker: node?.speaker }, () => {
+      this.apply(choice.sets, choice.gives);
+      const next = choice.goto ? nodeById(choice.goto) : undefined;
+      if (next) this.startNode(next);
+      else this.finishTalk();
+    });
+    this.emit();
+  }
+
+  /** Looks the chosen id up in the current node's show.accepts, else the fallback. */
+  chooseShow(index: number): void {
+    const item = this.showItems[index];
+    const talk = this.talk;
+    const node = talk?.node;
+    if (this.mode !== "show" || !item || !talk) return;
+    const reply = node?.show?.accepts[item.id];
+    this.say(reply?.lines ?? node?.show?.fallback ?? [], { speaker: node?.speaker }, () => {
+      if (reply) this.apply(reply.sets, reply.gives);
+      const followUp = dialogueSet(talk.set).find((n) => n.followUp && meetsRequirements(this.state, n.requires));
+      if (followUp) this.startNode(followUp);
+      else if (node) this.openChoices(node);
+      else this.finishTalk();
+    });
+    this.emit();
+  }
+
+  cancelShow(): void {
+    if (this.mode !== "show") return;
+    const node = this.talk?.node;
+    if (node) this.openChoices(node);
+    else this.finishTalk();
+    this.emit();
+  }
+
+  private finishTalk(): void {
+    const talk = this.talk;
+    if (talk?.gotFragment) {
+      talk.gotFragment = false;
+      this.say([uiCopy.notebookLine], { silent: true }, () => this.finishTalk());
+      return;
+    }
+    this.talk = null;
+    this.run = null;
+    this.mode = "playing";
+    const action = talk?.action;
+    if (!action) return;
+    if (action === "rest") this.rest();
+    else {
+      // Dreams and the gate arrive in later stages.
+      this.talk = { set: "", node: null, gotFragment: false, action: null };
+      this.say([uiCopy.nothingYet], {}, () => this.finishTalk());
+    }
   }
 
   private updateDialogue(dt: number, actions: Action[]): void {
-    const d = this.dialogue;
+    const d = this.run;
     if (!d) {
       this.mode = "playing";
       return;
     }
-    const line = d.node.lines[d.line] ?? "";
+    const line = d.lines[d.line] ?? "";
     d.chars = Math.min(line.length, d.chars + (dt / 1000) * TEXT_SPEED_CPS);
-    if (d.chars >= line.length) rememberLine(this.state.discovered, d.node.id, d.line);
+    if (d.chars >= line.length && d.nodeId) rememberLine(this.state.discovered, d.nodeId, d.line);
     if (!actions.includes("confirm") && !actions.includes("cancel")) return;
     if (d.chars < line.length) {
       d.chars = line.length;
-      rememberLine(this.state.discovered, d.node.id, d.line);
+      if (d.nodeId) rememberLine(this.state.discovered, d.nodeId, d.line);
       return;
     }
-    if (d.line < d.node.lines.length - 1) {
+    if (d.line < d.lines.length - 1) {
       d.line++;
       d.chars = 0;
       return;
     }
-    for (const f of d.node.sets ?? []) setFlag(this.state.flags, f);
-    this.dialogue = null;
-    this.mode = "playing";
+    this.run = null;
+    d.then();
+    if (!this.run && this.mode === "dialogue") this.mode = "playing";
   }
 
+  // ---- Dev tools (debug panel) ----
+
+  debugSetTime(time: TimeOfDay): void {
+    this.setTime(time, false);
+    this.emit();
+  }
+
+  debugSetFlag(name: string, value: boolean): void {
+    if (!name) return;
+    if (value) setFlag(this.state.flags, name);
+    else delete this.state.flags[name];
+    this.emit();
+  }
+
+  debugSetOwned(kind: "fragments" | "inventory", id: string, owned: boolean): void {
+    if (!id) return;
+    const list = this.state[kind];
+    const at = list.indexOf(id);
+    if (owned && at < 0) list.push(id);
+    else if (!owned && at >= 0) list.splice(at, 1);
+    this.emit();
+  }
+
+  debugAddAll(): void {
+    for (const f of fragments) if (!this.state.fragments.includes(f.id)) this.state.fragments.push(f.id);
+    for (const i of items) if (!this.state.inventory.includes(i.id)) this.state.inventory.push(i.id);
+    this.emit();
+  }
+
+  /** Places the player on a map; falls back to the map's spawn when the tile is blocked. */
+  teleport(mapId: string, x?: number, y?: number): boolean {
+    if (!mapIds().includes(mapId)) return false;
+    const map = getMap(mapId);
+    const free = x !== undefined && y !== undefined && !isBlocked(map, x, y, this.state.time);
+    this.talk = null;
+    this.run = null;
+    this.placeAt(mapId, free ? x : map.spawn.x, free ? y : map.spawn.y, free ? undefined : map.spawn.facing);
+    this.mode = "playing";
+    this.emit();
+    return true;
+  }
+
+  revealAllRegions(): void {
+    for (const r of regionIds()) if (!this.state.revealedRegions.includes(r)) this.state.revealedRegions.push(r);
+    this.emit();
+  }
+
+  resetSave(): void {
+    clearSave();
+    this.state = createInitialState();
+    this.savedKey = "";
+    this.hasSave = false;
+    this.talk = null;
+    this.run = null;
+    this.move = null;
+    this.fade = null;
+    this.cursor = 0;
+    this.mode = "title";
+    this.emit();
+  }
+
+  // ---- Snapshot and rendering ----
+
   snapshot(): UiSnapshot {
-    const d = this.dialogue;
-    const line = d ? (d.node.lines[d.line] ?? "") : "";
+    const d = this.run;
+    const line = d ? (d.lines[d.line] ?? "") : "";
     const chars = d ? Math.floor(d.chars) : 0;
+    const live = this.liveMode;
+    const options =
+      live === "title" ? this.titleOptions()
+      : live === "avatar" ? [...AVATARS]
+      : live === "choice" ? this.choices.map((c) => c.label)
+      : live === "show" ? this.showItems.map((s) => s.label)
+      : [];
     return {
       mode: this.mode,
       paletteName: this.paletteName,
       text: line.slice(0, chars),
       textDone: chars >= line.length,
-      hasMore: d ? d.line < d.node.lines.length - 1 : false,
+      hasMore: d ? d.line < d.lines.length - 1 : false,
+      speaker: d?.speaker ?? "",
+      silent: d?.silent ?? false,
+      options,
+      cursor: this.cursor,
+      avatar: this.state.avatar,
+      time: this.state.time,
       discovered: [...this.state.discovered],
     };
   }
 
   private emit(): void {
-    const stateKey = JSON.stringify(this.state);
-    if (stateKey !== this.savedKey && this.mode !== "title") {
+    // Dusk's running clock is saved once a second, not every frame.
+    const stateKey = JSON.stringify({ ...this.state, duskMs: Math.floor(this.state.duskMs / 1000) });
+    if (stateKey !== this.savedKey && !isPreGame(this.liveMode)) {
       this.savedKey = stateKey;
       this.persist();
     }
@@ -217,7 +593,10 @@ export class Engine {
 
   render(ctx: CanvasRenderingContext2D, time: number): void {
     const pal = getPalette(this.paletteName);
-    if (this.mode === "title" || (this.mode === "menu" && this.resumeMode === "title")) return renderTitle(ctx, pal);
+    const live = this.liveMode;
+    if (live === "title") return renderTitle(ctx, pal);
+    if (live === "avatar") return renderAvatarSelect(ctx, pal, this.cursor);
+    if (live === "cutscene") return renderBlank(ctx, pal);
     const p = this.state.player;
     let px = p.x * TILE_SIZE, py = p.y * TILE_SIZE;
     if (this.move) {
@@ -225,7 +604,16 @@ export class Engine {
       px = (this.move.fromX + (p.x - this.move.fromX) * t) * TILE_SIZE;
       py = (this.move.fromY + (p.y - this.move.fromY) * t) * TILE_SIZE;
     }
-    renderWorld(ctx, { map: this.map, pal, playerPx: px, playerPy: py, facing: p.facing, time });
+    const clock = this.shownTime;
+    const npcs = this.map.npcs.flatMap((n) => {
+      const now = npcNow(n, clock);
+      if (now.hidden) return [];
+      return [{ x: now.x, y: now.y, w: n.size.w, h: n.size.h, facing: this.npcFacing[n.id] ?? now.facing, key: n.key ?? false }];
+    });
+    renderWorld(ctx, {
+      map: this.map, pal, playerPx: px, playerPy: py, facing: p.facing, avatar: this.state.avatar ?? "a",
+      time, clock, npcs, fade: this.fade ? 1 - Math.abs(2 * this.fade.t - 1) : 0,
+    });
   }
 
   /** Starts the animation loop; returns a stop function. */

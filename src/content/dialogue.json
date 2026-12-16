@@ -2,8 +2,12 @@
   "keeper": [
     {
       "id": "keeper_first",
-      "requires": ["!met_keeper"],
-      "sets": ["met_keeper"],
+      "requires": [
+        "!met_keeper"
+      ],
+      "sets": [
+        "met_keeper"
+      ],
       "lines": [
         "Oh. You found the path, then.",
         "Most people walk past the chalk without noticing it.",
@@ -12,11 +16,104 @@
     },
     {
       "id": "keeper_again",
-      "requires": ["met_keeper"],
+      "requires": [
+        "met_keeper"
+      ],
       "sets": [],
       "lines": [
         "The river was louder this morning.",
         "Or perhaps I was quieter."
+      ]
+    }
+  ],
+  "test_npc": [
+    {
+      "id": "test_first",
+      "requires": [
+        "!test_met"
+      ],
+      "sets": [
+        "test_met"
+      ],
+      "silent": true,
+      "lines": [
+        "They look up from nothing in particular, and wait."
+      ]
+    },
+    {
+      "id": "test_followup",
+      "followUp": true,
+      "requires": [
+        "test_shown_a",
+        "!test_done"
+      ],
+      "sets": [
+        "test_done"
+      ],
+      "speaker": "The Tester",
+      "gives": {
+        "items": [
+          "test-item"
+        ]
+      },
+      "lines": [
+        "That is the one. Thank you.",
+        "Take this. It is of no use to anyone."
+      ]
+    },
+    {
+      "id": "test_hub",
+      "requires": [
+        "test_met"
+      ],
+      "speaker": "The Tester",
+      "lines": [
+        "What would you like to try?"
+      ],
+      "choices": [
+        {
+          "label": "Ask for a phrase",
+          "lines": [
+            "Here. Keep it somewhere safe."
+          ],
+          "gives": {
+            "fragments": [
+              "test-a"
+            ]
+          },
+          "goto": "test_hub"
+        },
+        {
+          "label": "Show something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {
+          "test-a": {
+            "lines": [
+              "Yes. I recognise that one."
+            ],
+            "sets": [
+              "test_shown_a"
+            ]
+          }
+        },
+        "fallback": [
+          "That means nothing to them yet."
+        ]
+      }
+    }
+  ],
+  "test_npc_dusk": [
+    {
+      "id": "test_dusk",
+      "speaker": "The Tester",
+      "lines": [
+        "I stand somewhere else at dusk. It seemed polite."
       ]
     }
   ]

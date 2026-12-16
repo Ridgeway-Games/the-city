@@ -35,3 +35,5 @@ use the editor.
 - Engine constants belong in src/game/config.ts. Why: one place to tune.
 - Journal discovery and menu pausing belong to the plain TypeScript engine; React renders static JSON entries and hints. Why: unseen dialogue stays hidden and menus cannot advance gameplay.
 - Game progress and discovered dialogue are validated and saved in localStorage, restored after hydration; no game server functions or online integrations. Why: the game runs locally without accounts or network services.
+- Content JSON (maps, dialogue, fragments, items) is validated with the Zod schemas in src/game/schema.ts, and content types are inferred from them. Why: one definition of each content format.
+- Dev-only tools (the debug panel) render only when import.meta.env.DEV is true. Why: they must never reach the published game.

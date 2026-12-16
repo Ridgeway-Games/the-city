@@ -88,3 +88,15 @@ Case definitions and labels live in `src/content/frames.json`; all case colours 
 canvas palettes in `src/content/palette.json`. `src/lib/frame.ts` validates the separate display
 preference in localStorage and produces CSS variables. It never changes game progress or the
 canvas’s 16 palette roles.
+
+## Chapter 1 foundations (stage 1)
+
+- **Title**: the working title is the `GAME_TITLE` constant in `src/game/config.ts`; the title screen, menu and page metadata read it.
+- **State**: `GameState` also holds `time`, `duskMs`, `avatar`, `fragments`, `dreamsRead`, `inventory`, `revealedRegions` and `notes`. Each has a Zod default in `state.ts`, so older saves load.
+- **Requirements** (`flags.ts`): `flag`, `time:day|dusk|night`, `has:<fragmentId>`, `item:<itemId>`, `dreamed:<dreamId>`, `n>=3:a|b|c`; prefix any with `!`.
+- **Time of day**: `engine.rest()` steps day → dusk → night → day. Dusk becomes night after `DUSK_DURATION_MS` of free walking. `resolvePalette` picks the palette.
+- **Maps** (`schema.ts`): optional `region`, `interactables` (`id, x, y, w, h, solid, variants[{ requires, lines, sets, gives, action }]`, top-left anchored) and per-NPC `size` (bottom-left anchored) and `schedule` (`day`/`dusk`/`night` overrides of `x, y, facing, dialogue, hidden`).
+- **Dialogue**: nodes may add `speaker`, `silent`, `gives`, `choices` (`label, requires, sets, lines, gives, goto, show`), `show` (`accepts`, `fallback`) and `followUp`.
+- **Fragments and items**: `src/content/fragments.json` and `src/content/items.json`.
+- **Opening cutscene**: `src/components/game/OpeningCutscene.tsx` takes `{ avatar, onComplete }` and can be replaced wholesale.
+- **Debug panel** (preview only): the DEV button or the `` ` `` key. `P` cycles palettes, `T` cycles the time of day. The `test_room` map exercises every feature above.

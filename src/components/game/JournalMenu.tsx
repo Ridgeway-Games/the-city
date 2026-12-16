@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Button } from "@/components/ui/button";
 import { journalEntries, journalHint, revealedLines } from "@/game/journal";
 import type { Action } from "@/game/types";
+import { GAME_TITLE } from "@/game/config";
 import type { Engine } from "@/game/engine";
 import {
   defaultFramePreference,
@@ -197,7 +198,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
     return () => engine.setMenuActionHandler(null);
   }, [engine, handleAction]);
 
-  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : copy[view];
+  const heading = view === "custom" ? frameCopy.customTitle : view === "frame" ? frameCopy.title : view === "menu" ? GAME_TITLE : copy[view];
 
   return (
     <div className="journal-shade">

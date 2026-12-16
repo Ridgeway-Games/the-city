@@ -1,7 +1,7 @@
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE as T } from "./config";
 import type { ColorRole, Palette } from "./palette";
 import { GROUND, OBJECT } from "./tiles";
-import type { Direction, MapDef } from "./types";
+import type { Avatar, Direction, MapDef, TimeOfDay } from "./types";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -58,6 +58,17 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number) 
       rect(ctx, pal, "earth_dark", px + 2, py + 4, 2, 11);
       rect(ctx, pal, "earth_dark", px + 11, py + 4, 2, 11);
       break;
+    case OBJECT.BENCH:
+      rect(ctx, pal, "earth_dark", px + 1, py + 4, 1, 11);
+      rect(ctx, pal, "earth_dark", px + 14, py + 4, 1, 11);
+      rect(ctx, pal, "earth_mid", px + 1, py + 4, 14, 2);
+      rect(ctx, pal, "earth_mid", px + 1, py + 8, 14, 3);
+      break;
+    case OBJECT.SIGNPOST:
+      rect(ctx, pal, "earth_dark", px + 7, py + 5, 2, 10);
+      rect(ctx, pal, "chalk", px + 2, py + 2, 12, 5);
+      rect(ctx, pal, "ink", px + 4, py + 4, 8, 1);
+      break;
     case OBJECT.GATE:
       rect(ctx, pal, "stone", px, py + 2, 2, 14);
       rect(ctx, pal, "stone", px + 14, py + 2, 2, 14);
@@ -67,18 +78,57 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number) 
   }
 }
 
-/** Simple figure. Body colour distinguishes player, NPCs and key characters. */
-export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, facing: Direction, body: ColorRole) {
-  rect(ctx, pal, "shadow", px + 4, py + 14, 8, 2);
-  rect(ctx, pal, body, px + 4, py + 7, 8, 7);
-  rect(ctx, pal, "paper", px + 5, py + 2, 6, 6);
-  rect(ctx, pal, "ink", px + 5, py + 1, 6, 2);
+export interface FigureOptions {
+  /** Player avatar: "a" is bare-headed, "b" wears a brimmed hat. */
+  variant?: Avatar;
+  /** Size in tiles; the figure is scaled to fill it. */
+  w?: number;
+  h?: number;
+}
+
+/** Simple figure. Body colour distinguishes player, NPCs and key characters. px, py is its top-left corner. */
+export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, facing: Direction, body: ColorRole, o: FigureOptions = {}) {
+  const kx = o.w ?? 1, ky = o.h ?? 1;
+  const r = (role: ColorRole, x: number, y: number, w: number, h: number) => rect(ctx, pal, role, px + x * kx, py + y * ky, w * kx, h * ky);
+  r("shadow", 4, 14, 8, 2);
+  r(body, 4, 7, 8, 7);
+  r("paper", 5, 2, 6, 6);
   if (facing === "down") {
-    rect(ctx, pal, "ink", px + 6, py + 5, 1, 1);
-    rect(ctx, pal, "ink", px + 9, py + 5, 1, 1);
-  } else if (facing === "left") rect(ctx, pal, "ink", px + 5, py + 5, 1, 1);
-  else if (facing === "right") rect(ctx, pal, "ink", px + 10, py + 5, 1, 1);
-  else rect(ctx, pal, "ink", px + 5, py + 2, 6, 3);
+    r("ink", 6, 5, 1, 1);
+    r("ink", 9, 5, 1, 1);
+  } else if (facing === "left") r("ink", 5, 5, 1, 1);
+  else if (facing === "right") r("ink", 10, 5, 1, 1);
+  else r("ink", 5, 2, 6, 3);
+  if (o.variant === "b") {
+    r("earth_dark", 5, 0, 6, 2);
+    r("earth_dark", 3, 2, 10, 1);
+  } else r("ink", 5, 1, 6, 2);
+}
+
+/** Small sun, dusk or moon glyph in the top-right corner. */
+function drawClock(ctx: Ctx, pal: Palette, clock: TimeOfDay) {
+  const x = SCREEN_WIDTH - 14, y = 3;
+  rect(ctx, pal, "ink", x, y, 11, 11);
+  if (clock === "day") {
+    rect(ctx, pal, "field", x + 3, y + 3, 5, 5);
+    for (const [dx, dy] of [[5, 1], [5, 9], [1, 5], [9, 5]] as const) rect(ctx, pal, "field", x + dx, y + dy, 1, 1);
+  } else if (clock === "dusk") {
+    rect(ctx, pal, "clay", x + 3, y + 3, 5, 1);
+    rect(ctx, pal, "clay", x + 2, y + 4, 7, 3);
+    rect(ctx, pal, "stone", x + 1, y + 7, 9, 1);
+  } else {
+    rect(ctx, pal, "chalk", x + 3, y + 2, 5, 7);
+    rect(ctx, pal, "ink", x + 5, y + 2, 3, 5);
+  }
+}
+
+export interface RenderNpc {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  facing: Direction;
+  key: boolean;
 }
 
 export interface RenderView {
@@ -88,7 +138,15 @@ export interface RenderView {
   playerPx: number;
   playerPy: number;
   facing: Direction;
+  avatar: Avatar;
+  /** Animation clock in milliseconds. */
   time: number;
+  /** Time of day shown by the corner glyph. */
+  clock: TimeOfDay;
+  /** NPCs present right now, already resolved for the time of day. */
+  npcs: RenderNpc[];
+  /** 0 to 1: how far the screen is faded to ink. */
+  fade: number;
 }
 
 export function renderWorld(ctx: Ctx, v: RenderView) {
@@ -99,17 +157,29 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
   const camY = Math.round(Math.max(0, Math.min(mapH - SCREEN_HEIGHT, v.playerPy + T / 2 - SCREEN_HEIGHT / 2)));
 
   rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-  const x0 = Math.floor(camX / T), y0 = Math.floor(camY / T);
-  const x1 = Math.min(map.width - 1, x0 + SCREEN_WIDTH / T + 1);
-  const y1 = Math.min(map.height - 1, y0 + Math.ceil(SCREEN_HEIGHT / T) + 1);
+  // Only the tiles in view, plus a one-tile margin, are drawn.
+  const x0 = Math.max(0, Math.floor(camX / T) - 1), y0 = Math.max(0, Math.floor(camY / T) - 1);
+  const x1 = Math.min(map.width - 1, Math.floor((camX + SCREEN_WIDTH) / T) + 1);
+  const y1 = Math.min(map.height - 1, Math.floor((camY + SCREEN_HEIGHT) / T) + 1);
+  for (let ty = y0; ty <= y1; ty++)
+    for (let tx = x0; tx <= x1; tx++)
+      drawGround(ctx, pal, map.ground[ty]?.[tx] ?? 0, tx * T - camX, ty * T - camY, tx, ty, v.time);
   for (let ty = y0; ty <= y1; ty++)
     for (let tx = x0; tx <= x1; tx++) {
-      drawGround(ctx, pal, map.ground[ty]?.[tx] ?? 0, tx * T - camX, ty * T - camY, tx, ty, v.time);
       const o = map.objects[ty]?.[tx] ?? 0;
       if (o) drawObject(ctx, pal, o, tx * T - camX, ty * T - camY);
     }
-  for (const n of map.npcs) drawCharacter(ctx, pal, n.x * T - camX, n.y * T - camY, n.facing, n.key ? "accent" : "clay");
-  drawCharacter(ctx, pal, v.playerPx - camX, v.playerPy - camY, v.facing, "water_dark");
+  for (const n of v.npcs) {
+    if (n.x + n.w - 1 < x0 || n.x > x1 || n.y < y0 || n.y - n.h + 1 > y1) continue;
+    drawCharacter(ctx, pal, n.x * T - camX, (n.y - n.h + 1) * T - camY, n.facing, n.key ? "accent" : "clay", { w: n.w, h: n.h });
+  }
+  drawCharacter(ctx, pal, v.playerPx - camX, v.playerPy - camY, v.facing, "water_dark", { variant: v.avatar });
+  drawClock(ctx, pal, v.clock);
+  if (v.fade > 0) {
+    ctx.globalAlpha = Math.min(1, v.fade);
+    rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ctx.globalAlpha = 1;
+  }
 }
 
 export function renderTitle(ctx: Ctx, pal: Palette) {
@@ -118,4 +188,24 @@ export function renderTitle(ctx: Ctx, pal: Palette) {
   rect(ctx, pal, "water_dark", 0, 120, SCREEN_WIDTH, 24);
   rect(ctx, pal, "shadow", 0, 99, SCREEN_WIDTH, 1);
   rect(ctx, pal, "accent", 112, 84, 3, 4);
+}
+
+/** "Choose your soul": the two avatars side by side, the chosen one framed. */
+export const AVATAR_SLOTS = [{ x: 24, y: 56 }, { x: 88, y: 56 }] as const;
+export const AVATAR_SCALE = 3;
+
+export function renderAvatarSelect(ctx: Ctx, pal: Palette, cursor: number) {
+  rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+  const size = T * AVATAR_SCALE;
+  AVATAR_SLOTS.forEach((slot, i) => {
+    if (cursor === i) {
+      rect(ctx, pal, "chalk", slot.x - 4, slot.y - 4, size + 8, size + 8);
+      rect(ctx, pal, "ink", slot.x - 3, slot.y - 3, size + 6, size + 6);
+    }
+    drawCharacter(ctx, pal, slot.x, slot.y, "down", "water_dark", { variant: i === 0 ? "a" : "b", w: AVATAR_SCALE, h: AVATAR_SCALE });
+  });
+}
+
+export function renderBlank(ctx: Ctx, pal: Palette) {
+  rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 }

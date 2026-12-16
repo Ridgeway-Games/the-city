@@ -1,8 +1,8 @@
-import dialogue from "../content/dialogue.json";
+import { allDialogue } from "./dialogue";
 import journal from "../content/journal.json";
 
-export const dialogueLines = Object.values(dialogue).flatMap((nodes) =>
-  nodes.flatMap((node) => node.lines.map((text, index) => ({ id: `${node.id}:${index}`, text }))),
+export const dialogueLines = allDialogue().flatMap((node) =>
+  node.lines.map((text, index) => ({ id: `${node.id}:${index}`, text })),
 );
 
 /** Only canonical, revealed dialogue is shown in the journal. */

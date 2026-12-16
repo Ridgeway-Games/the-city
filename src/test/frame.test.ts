@@ -23,7 +23,7 @@ describe("case colours", () => {
 
   it("keeps Default free of casing overrides and canvas palettes at 16 roles", () => {
     expect(getFrameVariables(defaultFramePreference())).toEqual({});
-    expect(PALETTE_NAMES).toEqual(["day", "dusk", "interior"]);
+    expect(PALETTE_NAMES).toEqual(["day", "dusk", "night", "interior", "interior_night"]);
     expect(Object.keys(getPalette("day"))).toHaveLength(16);
   });
 

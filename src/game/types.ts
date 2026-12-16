@@ -1,51 +1,11 @@
-import type { PaletteName } from "./palette";
+export type { DialogueChoice, DialogueNode, ExitDef, Gives, Interactable, InteractableVariant, MapDef, NpcDef } from "./schema";
 
 export type Direction = "up" | "down" | "left" | "right";
 export type Action = Direction | "confirm" | "cancel" | "select";
+export type TimeOfDay = "day" | "dusk" | "night";
+export type Avatar = "a" | "b";
 
-export type GameMode = "title" | "playing" | "dialogue" | "menu";
-
-export interface NpcDef {
-  id: string;
-  x: number;
-  y: number;
-  facing: Direction;
-  dialogue: string;
-  /** Key characters are drawn with the accent colour. */
-  key?: boolean;
-}
-
-export interface ExitDef {
-  x: number;
-  y: number;
-  toMap: string;
-  toX: number;
-  toY: number;
-  facing?: Direction;
-}
-
-export interface MapDef {
-  id: string;
-  name: string;
-  palette?: PaletteName;
-  width: number;
-  height: number;
-  spawn: { x: number; y: number; facing: Direction };
-  ground: number[][];
-  objects: number[][];
-  collision: number[][];
-  npcs: NpcDef[];
-  exits: ExitDef[];
-}
-
-export interface DialogueNode {
-  id: string;
-  /** Flag names that must be set; prefix with "!" to require a flag to be unset. */
-  requires?: string[];
-  /** Flags set when the node finishes. */
-  sets?: string[];
-  lines: string[];
-}
+export type GameMode = "title" | "avatar" | "cutscene" | "playing" | "dialogue" | "choice" | "show" | "menu";
 
 /** The whole persistent game state. Must stay JSON-serialisable. */
 export interface GameState {
@@ -53,4 +13,13 @@ export interface GameState {
   player: { x: number; y: number; facing: Direction };
   flags: Record<string, boolean>;
   discovered: string[];
+  time: TimeOfDay;
+  /** Milliseconds of play spent in the current dusk. */
+  duskMs: number;
+  avatar: Avatar | null;
+  fragments: string[];
+  dreamsRead: string[];
+  inventory: string[];
+  revealedRegions: string[];
+  notes: string[];
 }

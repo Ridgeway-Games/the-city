@@ -1,0 +1,10 @@
+{
+  "title": { "begin": "Begin", "continue": "Continue" },
+  "chooseSoul": "Choose your soul",
+  "avatars": { "a": "The bare-headed traveller", "b": "The traveller in the hat" },
+  "cutsceneLine": "The gate closes behind you.",
+  "skip": "Skip",
+  "show": "Show",
+  "notebookLine": "A new phrase is written in the notebook.",
+  "nothingYet": "Nothing happens yet."
+}

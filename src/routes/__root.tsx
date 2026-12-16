@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { GAME_TITLE } from "@/game/config";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -81,11 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
-      { title: "The Chalk Path" },
-      { name: "description", content: "A quiet pixel-art village to wander." },
+      { title: GAME_TITLE },
+      { name: "description", content: "A quiet pixel-art mystery in a walled city where nothing casts a shadow." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "The Chalk Path" },
-      { property: "og:description", content: "A quiet pixel-art village to wander." },
+      { property: "og:title", content: GAME_TITLE },
+      { property: "og:description", content: "A quiet pixel-art mystery in a walled city where nothing casts a shadow." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },

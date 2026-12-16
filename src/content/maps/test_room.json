@@ -1,0 +1,45 @@
+{
+  "id": "test_room",
+  "name": "Test Room",
+  "palette": "day",
+  "region": "test_room",
+  "width": 10,
+  "height": 9,
+  "spawn": {"x": 4, "y": 5, "facing": "up"},
+  "ground": [
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [2,2,2,2,2,2,2,2,2,2],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0]
+  ],
+  "objects": [
+    [5,5,5,5,5,5,5,5,5,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,0,9,0,0,0,0,14,0,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,5],
+    [5,5,5,5,5,5,5,5,5,5]
+  ],
+  "collision": [
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1]
+  ],
+  "npcs": [{"id": "tester", "x": 5, "y": 2, "facing": "down", "dialogue": "test_npc", "schedule": {"dusk": {"x": 7, "y": 6, "facing": "left", "dialogue": "test_npc_dusk"}, "night": {"hidden": true}}}],
+  "exits": [],
+  "interactables": [{"id": "bench", "x": 2, "y": 2, "variants": [{"lines": ["You sit for a while. The light moves on without you."], "action": "rest"}]}, {"id": "sign", "x": 7, "y": 2, "variants": [{"requires": ["time:day"], "lines": ["The sign says it is day."]}, {"requires": ["time:dusk"], "lines": ["The sign says it is dusk. The paint looks newer."]}, {"requires": ["time:night"], "lines": ["You can't read the sign in the dark. It can read you."]}]}]
+}

@@ -18,4 +18,6 @@ export const OBJECT = {
   DOOR: 4,
   FENCE: 5,
   GATE: 6,
+  BENCH: 9,
+  SIGNPOST: 14,
 } as const;

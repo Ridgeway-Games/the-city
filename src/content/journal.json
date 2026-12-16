@@ -1,14 +1,11 @@
 {
   "select": "Select",
-  "menu": "The Chalk Path",
   "journal": "Journal",
   "hint": "Hint",
   "resume": "Resume",
   "back": "Back",
   "empty": "No clues yet. Someone by the path may have something to say.",
   "sources": "Overheard",
-  "title": "The Chalk Path",
-  "titleHint": "press any key",
   "entries": [
     {
       "requires": [

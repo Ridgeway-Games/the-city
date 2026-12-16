@@ -205,8 +205,22 @@ html, body {
 .game-overlay { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
 
 .title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 40px; gap: 18px; }
-.title-name { color: var(--pal-paper); font-size: 10px; letter-spacing: 1px; }
-.title-hint { color: var(--pal-stone); font-size: 6px; animation: game-blink 2.4s steps(1) infinite; }
+.title-name { color: var(--pal-paper); font-size: 8px; line-height: 14px; letter-spacing: 1px; text-align: center; padding: 0 14px; }
+.game-overlay button { pointer-events: auto; cursor: pointer; }
+.game-options { display: flex; flex-direction: column; gap: 4px; }
+.game-option {
+  position: relative; display: block; margin: 0; padding: 1px 2px 1px 10px; border: 0; background: none;
+  font-family: inherit; font-size: 6px; line-height: 9px; text-align: left; color: inherit;
+}
+.game-option[data-cursor="true"]::before { content: ""; position: absolute; left: 2px; top: 3px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; border-left: 4px solid currentColor; }
+.title-screen .game-option { color: var(--pal-chalk); }
+.title-screen .game-option[data-cursor="true"] { color: var(--pal-paper); }
+.avatar-screen { position: absolute; inset: 0; }
+.avatar-heading { position: absolute; top: 22px; left: 0; right: 0; text-align: center; color: var(--pal-paper); font-size: 7px; }
+.avatar-pick { position: absolute; padding: 0; border: 0; background: none; }
+.cutscene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; background: var(--pal-ink); color: var(--pal-paper); }
+.cutscene p { margin: 0; font-size: 6px; line-height: 11px; text-align: center; }
+.cutscene-skip { position: absolute; right: 6px; bottom: 6px; padding-left: 2px; color: var(--pal-stone); }
 
 .dialogue-box {
   position: absolute; left: 4px; right: 4px; bottom: 4px; height: 44px;
@@ -215,6 +229,23 @@ html, body {
   border: 1px solid var(--pal-ink); outline: 1px solid var(--pal-paper);
 }
 .dialogue-box p { margin: 0; font-size: 6px; line-height: 10px; }
+.dialogue-box p.is-silent { font-style: italic; color: var(--pal-shadow); }
+.dialogue-speaker {
+  position: absolute; left: 3px; bottom: 100%; margin-bottom: 1px; padding: 2px 4px;
+  background: var(--pal-paper); color: var(--pal-ink); border: 1px solid var(--pal-ink); font-size: 5px; line-height: 7px;
+}
+.dialogue-box.has-choices { height: auto; min-height: 44px; display: flex; flex-direction: column; gap: 1px; }
+.debug-toggle {
+  position: fixed; top: 4px; left: 4px; z-index: 40; padding: 2px 6px; border: 1px solid var(--pal-stone); border-radius: 3px;
+  background: var(--pal-ink); color: var(--pal-chalk); font-family: inherit; font-size: 8px; opacity: 0.7; cursor: pointer;
+}
+.debug-panel {
+  position: fixed; top: 4px; left: 4px; z-index: 40; width: 230px; max-height: calc(100dvh - 8px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px;
+  touch-action: pan-y; user-select: text;
+}
+.debug-panel p { margin: 0; overflow-wrap: anywhere; }
+.debug-panel label { display: block; flex: 1; }
 .dialogue-arrow {
   position: absolute; right: 6px; bottom: 4px; width: 0; height: 0;
   border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3px solid var(--pal-ink);

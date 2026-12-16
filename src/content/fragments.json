@@ -1,0 +1,4 @@
+[
+  { "id": "test-a", "phrase": "A phrase for testing.", "source": "The test room", "time": "day" },
+  { "id": "test-b", "phrase": "Another phrase for testing.", "source": "The test room", "time": "dusk" }
+]
