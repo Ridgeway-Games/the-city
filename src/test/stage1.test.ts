@@ -210,8 +210,10 @@ describe("new game and saves", () => {
     expect(fresh.state.avatar).toBe("b");
     expect(localStorage.getItem(SAVE_KEY)).toBeNull();
     fresh.completeCutscene();
-    expect(fresh.state.mapId).toBe("test_room");
-    expect(fresh.state.revealedRegions).toEqual(["test_room"]);
+    expect(fresh.state.mapId).toBe("gate_yard");
+    expect(fresh.state.player).toMatchObject({ x: 23, y: 4 });
+    expect(fresh.state.flags["chapter_started"]).toBe(true);
+    expect(fresh.state.revealedRegions).toEqual(["gate_yard"]);
     const again = new Engine();
     again.restore();
     expect(again.snapshot().options).toEqual(["begin", "continue"]);

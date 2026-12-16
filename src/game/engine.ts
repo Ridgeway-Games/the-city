@@ -1,5 +1,5 @@
 import { AFTER_CUTSCENE_MAP_ID, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
-import { dialogueSet, findDialogue, nodeById } from "./dialogue";
+import { dialogueSet, findDialogue, resolveGoto } from "./dialogue";
 import { meetsRequirements, setFlag } from "./flags";
 import { Input } from "./input";
 import { getMap, interactableAt, isBlocked, mapIds, npcCovers, npcNow, pickVariant, regionIds } from "./maps";
@@ -21,6 +21,11 @@ const AVATARS: Avatar[] = ["a", "b"];
 
 function isPreGame(mode: GameMode): boolean {
   return mode === "title" || mode === "avatar" || mode === "cutscene";
+}
+
+/** A choice that does nothing but end the conversation. */
+function isLeave(c: DialogueChoice): boolean {
+  return !c.show && !c.goto && !c.lines?.length && !c.sets?.length && !c.gives;
 }
 
 /** What the React UI needs to draw overlays. */
@@ -190,6 +195,7 @@ export class Engine {
     if (this.mode !== "cutscene") return;
     const map = getMap(AFTER_CUTSCENE_MAP_ID);
     this.placeAt(map.id, map.spawn.x, map.spawn.y, map.spawn.facing);
+    setFlag(this.state.flags, "chapter_started");
     this.mode = "playing";
     this.emit();
   }
@@ -237,6 +243,8 @@ export class Engine {
       }
     } else if (this.mode === "cutscene") {
       if (confirm || cancel) this.completeCutscene();
+    } else if (this.mode === "ending") {
+      if (confirm) this.returnToTitle();
     } else if (this.mode === "playing") this.updatePlaying(dt, actions);
     else if (this.mode === "dialogue") this.updateDialogue(dt, actions);
     else if (this.mode === "choice") {
@@ -274,7 +282,7 @@ export class Engine {
     if (!dir) return;
     p.facing = dir;
     const [dx, dy] = DELTA[dir];
-    if (!isBlocked(this.map, p.x + dx, p.y + dy, this.state.time)) {
+    if (!isBlocked(this.map, p.x + dx, p.y + dy, this.state)) {
       this.move = { fromX: p.x, fromY: p.y, t: 0 };
       p.x += dx;
       p.y += dy;
@@ -303,7 +311,24 @@ export class Engine {
   private checkExit(): void {
     const p = this.state.player;
     const exit = this.map.exits.find((e) => e.x === p.x && e.y === p.y);
-    if (exit) this.placeAt(exit.toMap, exit.toX, exit.toY, exit.facing);
+    if (exit) {
+      this.placeAt(exit.toMap, exit.toX, exit.toY, exit.facing);
+      return;
+    }
+    for (const t of this.map.triggers) {
+      if (p.x < t.x || p.x >= t.x + t.w || p.y < t.y || p.y >= t.y + t.h) continue;
+      if (!meetsRequirements(this.state, t.requires)) continue;
+      for (const f of t.sets ?? []) setFlag(this.state.flags, f);
+      if (t.ending) this.mode = "ending";
+    }
+  }
+
+  returnToTitle(): void {
+    if (this.mode !== "ending") return;
+    this.persist();
+    this.mode = "title";
+    this.cursor = this.titleOptions().indexOf("continue");
+    this.emit();
   }
 
   private setTime(next: TimeOfDay, fade = true): void {
@@ -333,7 +358,7 @@ export class Engine {
       const set = npcNow(npc, time).dialogue;
       const node = findDialogue(set, this.state);
       if (!node) return;
-      this.npcFacing[npc.id] = OPPOSITE[p.facing];
+      if (!npc.fixed) this.npcFacing[npc.id] = OPPOSITE[p.facing];
       this.talk = { set, node, gotFragment: false, action: null };
       playSfx("talk");
       this.startNode(node);
@@ -343,10 +368,8 @@ export class Engine {
     const variant = thing && pickVariant(thing, this.state);
     if (!variant) return;
     this.talk = { set: "", node: null, gotFragment: false, action: variant.action ?? null };
-    this.say(variant.lines, {}, () => {
-      this.apply(variant.sets, variant.gives);
-      this.finishTalk();
-    });
+    // A variant runs like a dialogue node, but the journal never records its lines.
+    this.startNode({ id: thing.id, lines: variant.lines, sets: variant.sets, gives: variant.gives, choices: variant.choices, show: variant.show }, false);
   }
 
   private say(lines: string[], who: { speaker?: string | undefined; silent?: boolean | undefined; nodeId?: string }, then: () => void): void {
@@ -359,11 +382,13 @@ export class Engine {
     this.mode = "dialogue";
   }
 
-  private startNode(node: DialogueNode): void {
+  private startNode(node: DialogueNode, remember = true): void {
     if (this.talk) this.talk.node = node;
-    this.say(node.lines, { speaker: node.speaker, silent: node.silent, nodeId: node.id }, () => {
+    this.say(node.lines, { speaker: node.speaker, silent: node.silent, ...(remember ? { nodeId: node.id } : {}) }, () => {
       this.apply(node.sets, node.gives);
-      this.openChoices(node);
+      const next = node.goto ? resolveGoto(node.goto, this.state) : undefined;
+      if (next && next !== node) this.startNode(next);
+      else this.openChoices(node);
     });
   }
 
@@ -387,7 +412,7 @@ export class Engine {
     const list = (node.choices ?? []).filter(
       (c) => meetsRequirements(this.state, c.requires) && (!c.show || this.canShow().length > 0),
     );
-    if (list.length === 0) {
+    if (list.every(isLeave)) {
       this.finishTalk();
       return;
     }
@@ -410,7 +435,7 @@ export class Engine {
     }
     this.say(choice.lines ?? [], { speaker: node?.speaker }, () => {
       this.apply(choice.sets, choice.gives);
-      const next = choice.goto ? nodeById(choice.goto) : undefined;
+      const next = choice.goto ? resolveGoto(choice.goto, this.state) : undefined;
       if (next) this.startNode(next);
       else this.finishTalk();
     });
@@ -423,9 +448,18 @@ export class Engine {
     const talk = this.talk;
     const node = talk?.node;
     if (this.mode !== "show" || !item || !talk) return;
-    const reply = node?.show?.accepts[item.id];
+    const accepted = node?.show?.accepts[item.id];
+    const reply = accepted && meetsRequirements(this.state, accepted.requires) ? accepted : undefined;
     this.say(reply?.lines ?? node?.show?.fallback ?? [], { speaker: node?.speaker }, () => {
-      if (reply) this.apply(reply.sets, reply.gives);
+      if (reply) {
+        this.apply(reply.sets, reply.gives);
+        if (reply.action) talk.action = reply.action;
+        // Whatever an object accepts ends the exchange with it.
+        if (talk.set === "") {
+          this.finishTalk();
+          return;
+        }
+      }
       const followUp = dialogueSet(talk.set).find((n) => n.followUp && meetsRequirements(this.state, n.requires));
       if (followUp) this.startNode(followUp);
       else if (node) this.openChoices(node);
@@ -455,8 +489,9 @@ export class Engine {
     const action = talk?.action;
     if (!action) return;
     if (action === "rest") this.rest();
+    else if (action === "gate") playSfx("gateOpen");
     else {
-      // Dreams and the gate arrive in later stages.
+      // Dreams arrive in a later stage.
       this.talk = { set: "", node: null, gotFragment: false, action: null };
       this.say([uiCopy.nothingYet], {}, () => this.finishTalk());
     }
@@ -520,7 +555,7 @@ export class Engine {
   teleport(mapId: string, x?: number, y?: number): boolean {
     if (!mapIds().includes(mapId)) return false;
     const map = getMap(mapId);
-    const free = x !== undefined && y !== undefined && !isBlocked(map, x, y, this.state.time);
+    const free = x !== undefined && y !== undefined && !isBlocked(map, x, y, this.state);
     this.talk = null;
     this.run = null;
     this.placeAt(mapId, free ? x : map.spawn.x, free ? y : map.spawn.y, free ? undefined : map.spawn.facing);
@@ -608,11 +643,11 @@ export class Engine {
     const npcs = this.map.npcs.flatMap((n) => {
       const now = npcNow(n, clock);
       if (now.hidden) return [];
-      return [{ x: now.x, y: now.y, w: n.size.w, h: n.size.h, facing: this.npcFacing[n.id] ?? now.facing, key: n.key ?? false }];
+      return [{ x: now.x, y: now.y, w: n.size.w, h: n.size.h, facing: this.npcFacing[n.id] ?? now.facing, key: n.key ?? false, sprite: n.sprite ?? "" }];
     });
     renderWorld(ctx, {
       map: this.map, pal, playerPx: px, playerPy: py, facing: p.facing, avatar: this.state.avatar ?? "a",
-      time, clock, npcs, fade: this.fade ? 1 - Math.abs(2 * this.fade.t - 1) : 0,
+      time, clock, npcs, gateOpen: this.state.flags["fence_open"] === true, fade: this.fade ? 1 - Math.abs(2 * this.fade.t - 1) : 0,
     });
   }
 

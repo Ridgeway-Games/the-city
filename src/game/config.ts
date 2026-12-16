@@ -10,7 +10,7 @@ export const MOVE_DURATION_MS = 260;
 export const TEXT_SPEED_CPS = 28;
 export const START_MAP_ID = "village";
 /** Where a new game begins once the opening cutscene ends (the map's own spawn tile). */
-export const AFTER_CUTSCENE_MAP_ID = "test_room";
+export const AFTER_CUTSCENE_MAP_ID = "gate_yard";
 export const SAVE_KEY = "cosy-village-save-v1";
 /** Dusk turns to night by itself after this much play. */
 export const DUSK_DURATION_MS = 90_000;

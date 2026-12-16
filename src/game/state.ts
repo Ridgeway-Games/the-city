@@ -45,7 +45,7 @@ export function load(): GameState | null {
     const parsed = savedState.safeParse(JSON.parse(raw));
     if (!parsed.success) return null;
     const state = parsed.data;
-    if (isBlocked(getMap(state.mapId), state.player.x, state.player.y, state.time)) return null;
+    if (isBlocked(getMap(state.mapId), state.player.x, state.player.y, state)) return null;
     state.discovered = revealedLines(state.discovered).map((line) => line.id);
     return state;
   } catch {

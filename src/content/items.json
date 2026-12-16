@@ -1,3 +1,28 @@
 [
-  { "id": "test-item", "name": "Test Item", "description": "It exists only to be tested." }
+  {
+    "id": "test-item",
+    "name": "Test Item",
+    "description": "It exists only to be tested.",
+    "dev": true
+  },
+  {
+    "id": "grey-stone",
+    "name": "Grey Stone",
+    "description": "Smooth, warm, a little too heavy."
+  },
+  {
+    "id": "folded-paper",
+    "name": "Folded Paper",
+    "description": "Blank, apart from a small drawing of a gate."
+  },
+  {
+    "id": "tin-cup",
+    "name": "Tin Cup",
+    "description": "It holds water that doesn’t spill."
+  },
+  {
+    "id": "plain-whetstone",
+    "name": "Plain Whetstone",
+    "description": "Worn to the shape of a thumb."
+  }
 ]

@@ -147,6 +147,14 @@ export function GameScreen() {
                     {ui.textDone && ui.hasMore && <span className="dialogue-arrow" aria-hidden />}
                   </div>
                 )}
+                {ui.mode === "ending" && (
+                  <div className="cutscene end-card">
+                    <p>{uiCopy.chapterEnd}</p>
+                    <button type="button" className="game-option" data-cursor="true" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => engine.returnToTitle()}>
+                      {uiCopy.returnToTitle}
+                    </button>
+                  </div>
+                )}
                 {ui.mode === "choice" && (
                   <div className="dialogue-box has-choices" role="menu">
                     {ui.options.map((label, index) => <button

@@ -220,10 +220,12 @@ html, body {
 .avatar-pick { position: absolute; padding: 0; border: 0; background: none; }
 .cutscene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; background: var(--pal-ink); color: var(--pal-paper); }
 .cutscene p { margin: 0; font-size: 6px; line-height: 11px; text-align: center; }
+.end-card { flex-direction: column; gap: 14px; }
+.end-card .game-option { color: var(--pal-chalk); }
 .cutscene-skip { position: absolute; right: 6px; bottom: 6px; padding-left: 2px; color: var(--pal-stone); }
 
 .dialogue-box {
-  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 44px;
+  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 54px;
   box-sizing: border-box; padding: 6px 7px;
   background: var(--pal-paper); color: var(--pal-ink);
   border: 1px solid var(--pal-ink); outline: 1px solid var(--pal-paper);

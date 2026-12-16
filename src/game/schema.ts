@@ -5,7 +5,10 @@ const direction = z.enum(["up", "down", "left", "right"]);
 const ids = z.array(z.string());
 
 const gives = z.object({ fragments: ids.optional(), items: ids.optional() });
-const reply = z.object({ lines: z.array(z.string()), sets: ids.optional(), gives: gives.optional() });
+const action = z.string().regex(/^(rest|gate|dream:[\w-]+)$/);
+/** A Show reply. When its requires fail, the fallback is used instead. */
+const reply = z.object({ requires: ids.optional(), lines: z.array(z.string()), sets: ids.optional(), gives: gives.optional(), action: action.optional() });
+const show = z.object({ accepts: z.record(z.string(), reply), fallback: z.array(z.string()) });
 
 const choice = z.object({
   label: z.string(),
@@ -31,7 +34,9 @@ export const dialogueNodeSchema = z.object({
   silent: z.boolean().optional(),
   gives: gives.optional(),
   choices: z.array(choice).optional(),
-  show: z.object({ accepts: z.record(z.string(), reply), fallback: z.array(z.string()) }).optional(),
+  show: show.optional(),
+  /** After the lines, jump to this node (or the next one after it whose requires pass). */
+  goto: z.string().optional(),
   /** Replays automatically after a Show reply once its requires pass. */
   followUp: z.boolean().optional(),
 });
@@ -42,7 +47,9 @@ const variant = z.object({
   lines: z.array(z.string()).default([]),
   sets: ids.optional(),
   gives: gives.optional(),
-  action: z.string().regex(/^(rest|gate|dream:[\w-]+)$/).optional(),
+  action: action.optional(),
+  choices: z.array(choice).optional(),
+  show: show.optional(),
 });
 
 const interactable = z.object({
@@ -52,6 +59,8 @@ const interactable = z.object({
   w: z.number().int().min(1).default(1),
   h: z.number().int().min(1).default(1),
   solid: z.boolean().default(true),
+  /** Requirements that, once met, let the player walk through a solid interactable. */
+  openWhen: ids.optional(),
   variants: z.array(variant).min(1),
 });
 
@@ -71,6 +80,10 @@ const npc = z.object({
   dialogue: z.string(),
   /** Key characters are drawn with the accent colour. */
   key: z.boolean().optional(),
+  /** Which silhouette to draw (see sprites.ts). */
+  sprite: z.string().optional(),
+  /** Never turns to face the player. */
+  fixed: z.boolean().optional(),
   /** Size in tiles, anchored on the bottom-left tile. */
   size: z.object({ w: z.number().int().min(1), h: z.number().int().min(1) }).default({ w: 1, h: 1 }),
   /** Per time of day; anything missing falls back to the base fields. */
@@ -84,6 +97,17 @@ const exit = z.object({
   toX: z.number().int(),
   toY: z.number().int(),
   facing: direction.optional(),
+});
+
+/** Walking onto the area sets flags; "ending" shows the chapter end card. */
+const trigger = z.object({
+  x: z.number().int(),
+  y: z.number().int(),
+  w: z.number().int().min(1).default(1),
+  h: z.number().int().min(1).default(1),
+  requires: ids.optional(),
+  sets: ids.optional(),
+  ending: z.boolean().optional(),
 });
 
 const grid = z.array(z.array(z.number().int()));
@@ -105,15 +129,16 @@ export const mapSchema = z
     npcs: z.array(npc).default([]),
     exits: z.array(exit).default([]),
     interactables: z.array(interactable).default([]),
+    triggers: z.array(trigger).default([]),
   })
   .refine((m) => [m.ground, m.objects, m.collision].every((g) => g.length === m.height && g.every((r) => r.length === m.width)), {
     message: "Every layer must match the map's width and height",
   });
 
 export const fragmentsSchema = z.array(
-  z.object({ id: z.string(), phrase: z.string(), source: z.string(), time: z.enum(["day", "dusk", "night"]) }),
+  z.object({ id: z.string(), phrase: z.string(), source: z.string(), time: z.enum(["day", "dusk", "night"]), dev: z.boolean().optional() }),
 );
-export const itemsSchema = z.array(z.object({ id: z.string(), name: z.string(), description: z.string() }));
+export const itemsSchema = z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), dev: z.boolean().optional() }));
 
 export type DialogueNode = z.infer<typeof dialogueNodeSchema>;
 export type DialogueChoice = z.infer<typeof choice>;

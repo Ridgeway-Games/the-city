@@ -1,4 +1,76 @@
 [
-  { "id": "test-a", "phrase": "A phrase for testing.", "source": "The test room", "time": "day" },
-  { "id": "test-b", "phrase": "Another phrase for testing.", "source": "The test room", "time": "dusk" }
+  {
+    "id": "test-a",
+    "phrase": "A phrase for testing.",
+    "source": "The test room",
+    "time": "day",
+    "dev": true
+  },
+  {
+    "id": "test-b",
+    "phrase": "Another phrase for testing.",
+    "source": "The test room",
+    "time": "dusk",
+    "dev": true
+  },
+  {
+    "id": "water",
+    "phrase": "Water remembers.",
+    "source": "The Wellkeeper",
+    "time": "day"
+  },
+  {
+    "id": "stones",
+    "phrase": "The stones, not the days.",
+    "source": "The Child",
+    "time": "day"
+  },
+  {
+    "id": "dusk-stone",
+    "phrase": "One more, always, at dusk.",
+    "source": "The Child",
+    "time": "dusk"
+  },
+  {
+    "id": "dust",
+    "phrase": "Dust belongs to the wall.",
+    "source": "The Sweeper",
+    "time": "day"
+  },
+  {
+    "id": "wall-face",
+    "phrase": "Face the wall, and it faces you.",
+    "source": "The Watcher",
+    "time": "day"
+  },
+  {
+    "id": "thread",
+    "phrase": "Thread is a promise.",
+    "source": "The Weaver",
+    "time": "day"
+  },
+  {
+    "id": "gatekeeper-edge",
+    "phrase": "A blade is only a decision, kept sharp.",
+    "source": "The Gatekeeper",
+    "time": "day"
+  },
+  {
+    "id": "invited",
+    "phrase": "You were invited through.",
+    "source": "The grindstone dream",
+    "time": "night"
+  },
+  {
+    "id": "sky",
+    "phrase": "The sky is the wrong way up.",
+    "source": "The well dream",
+    "time": "night"
+  },
+  {
+    "id": "older",
+    "phrase": "The wall is older than the city.",
+    "source": "The Watcher’s stool dream",
+    "time": "night"
+  }
 ]

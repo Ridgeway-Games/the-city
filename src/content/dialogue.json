@@ -116,5 +116,554 @@
         "I stand somewhere else at dusk. It seemed polite."
       ]
     }
+  ],
+  "wellkeeper": [
+    {
+      "id": "wk_first",
+      "requires": [
+        "!talked_wellkeeper"
+      ],
+      "sets": [
+        "talked_wellkeeper"
+      ],
+      "silent": true,
+      "lines": [
+        "She lowers the bucket and raises it again, empty.",
+        "She nods toward the gatehouse."
+      ]
+    },
+    {
+      "id": "wk_second",
+      "requires": [
+        "!has:water"
+      ],
+      "speaker": "The Wellkeeper",
+      "lines": [
+        "Water remembers. Ask the keeper."
+      ],
+      "gives": {
+        "fragments": [
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "wk_after",
+      "speaker": "The Wellkeeper",
+      "lines": [
+        "Ask the keeper."
+      ],
+      "choices": [
+        {
+          "label": "Show her something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {
+          "tin-cup": {
+            "lines": [
+              "It never spills. That’s why I never use it."
+            ]
+          }
+        },
+        "fallback": [
+          "That means nothing to her yet."
+        ]
+      }
+    }
+  ],
+  "wellkeeper_dusk": [
+    {
+      "id": "wk_dusk",
+      "speaker": "The Wellkeeper",
+      "lines": [
+        "It’s started listening."
+      ]
+    }
+  ],
+  "child": [
+    {
+      "id": "ch_first",
+      "requires": [
+        "!talked_child"
+      ],
+      "sets": [
+        "talked_child"
+      ],
+      "silent": true,
+      "lines": [
+        "She counts under her breath. Forty… forty…"
+      ]
+    },
+    {
+      "id": "ch_second",
+      "requires": [
+        "!has:stones"
+      ],
+      "speaker": "The Child",
+      "lines": [
+        "I count the stones, not the days. Days won’t keep still.",
+        "The keeper."
+      ],
+      "gives": {
+        "fragments": [
+          "stones"
+        ],
+        "items": [
+          "grey-stone"
+        ]
+      }
+    },
+    {
+      "id": "ch_after",
+      "speaker": "The Child",
+      "lines": [
+        "The keeper."
+      ],
+      "choices": [
+        {
+          "label": "Show her something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {
+          "grey-stone": {
+            "lines": [
+              "That one counts as forty-two. Don’t tell."
+            ]
+          }
+        },
+        "fallback": [
+          "That means nothing to her yet."
+        ]
+      }
+    }
+  ],
+  "child_dusk": [
+    {
+      "id": "ch_dusk",
+      "speaker": "The Child",
+      "lines": [
+        "Forty-one. There’s always one more at dusk."
+      ],
+      "gives": {
+        "fragments": [
+          "dusk-stone"
+        ]
+      }
+    }
+  ],
+  "sweeper": [
+    {
+      "id": "sw_first",
+      "requires": [
+        "!talked_sweeper"
+      ],
+      "sets": [
+        "talked_sweeper"
+      ],
+      "silent": true,
+      "lines": [
+        "He sweeps. The dust does not gather."
+      ]
+    },
+    {
+      "id": "sw_second",
+      "requires": [
+        "!has:dust"
+      ],
+      "speaker": "The Sweeper",
+      "lines": [
+        "Dust belongs to the wall. I’m only returning it.",
+        "He’s expecting you."
+      ],
+      "gives": {
+        "fragments": [
+          "dust"
+        ]
+      }
+    },
+    {
+      "id": "sw_after",
+      "speaker": "The Sweeper",
+      "lines": [
+        "He’s expecting you."
+      ],
+      "choices": [
+        {
+          "label": "Show him something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {},
+        "fallback": [
+          "That means nothing to him yet."
+        ]
+      }
+    }
+  ],
+  "sweeper_dusk": [
+    {
+      "id": "sw_dusk",
+      "speaker": "The Sweeper",
+      "lines": [
+        "Now I’m bringing it back."
+      ]
+    }
+  ],
+  "watcher": [
+    {
+      "id": "wa_first",
+      "requires": [
+        "!talked_watcher"
+      ],
+      "sets": [
+        "talked_watcher"
+      ],
+      "silent": true,
+      "lines": [
+        "He does not turn. His eyes are fixed on the stone."
+      ]
+    },
+    {
+      "id": "wa_second",
+      "requires": [
+        "!has:wall-face"
+      ],
+      "speaker": "The Watcher",
+      "lines": [
+        "Face the wall, and it faces you.",
+        "The keeper."
+      ],
+      "gives": {
+        "fragments": [
+          "wall-face"
+        ]
+      }
+    },
+    {
+      "id": "wa_after",
+      "speaker": "The Watcher",
+      "lines": [
+        "The keeper."
+      ],
+      "choices": [
+        {
+          "label": "Show him something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {},
+        "fallback": [
+          "That means nothing to him yet."
+        ]
+      }
+    }
+  ],
+  "watcher_dusk": [
+    {
+      "id": "wa_dusk",
+      "speaker": "The Watcher",
+      "lines": [
+        "Ah. You’re later than the others."
+      ]
+    }
+  ],
+  "weaver": [
+    {
+      "id": "we_first",
+      "requires": [
+        "!talked_weaver"
+      ],
+      "sets": [
+        "talked_weaver"
+      ],
+      "silent": true,
+      "lines": [
+        "Her loom is empty. She passes the shuttle through nothing."
+      ]
+    },
+    {
+      "id": "we_second",
+      "requires": [
+        "!has:thread"
+      ],
+      "speaker": "The Weaver",
+      "lines": [
+        "Thread is a promise. This one’s for later.",
+        "Ask the keeper."
+      ],
+      "gives": {
+        "fragments": [
+          "thread"
+        ]
+      }
+    },
+    {
+      "id": "we_after",
+      "speaker": "The Weaver",
+      "lines": [
+        "Ask the keeper."
+      ],
+      "choices": [
+        {
+          "label": "Show her something",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {
+          "folded-paper": {
+            "lines": [
+              "A gate. Everyone draws the gate."
+            ]
+          }
+        },
+        "fallback": [
+          "That means nothing to her yet."
+        ]
+      }
+    }
+  ],
+  "weaver_dusk": [
+    {
+      "id": "we_dusk",
+      "speaker": "The Weaver",
+      "lines": [
+        "Nearly."
+      ]
+    }
+  ],
+  "gatekeeper": [
+    {
+      "id": "gk_first",
+      "requires": [
+        "!met_gatekeeper",
+        "time:day"
+      ],
+      "sets": [
+        "met_gatekeeper"
+      ],
+      "speaker": "The Gatekeeper",
+      "lines": [
+        "You walk like someone who was told to.",
+        "Sit. No. Stand. Sitting is for after."
+      ],
+      "goto": "gk_hub"
+    },
+    {
+      "id": "gk_listening",
+      "followUp": true,
+      "speaker": "The Gatekeeper",
+      "sets": [
+        "listening"
+      ],
+      "requires": [
+        "n>=3:shown_water|shown_stones|shown_dust|shown_wall-face|shown_thread|shown_dusk-stone",
+        "!listening"
+      ],
+      "lines": [
+        "Three is a handful. A handful is enough to begin with. Stay until dark.",
+        "There’s a cot.",
+        "The grindstone has a lot to say after the bell, if you can bear it."
+      ]
+    },
+    {
+      "id": "gk_hub",
+      "speaker": "The Gatekeeper",
+      "sets": [
+        "met_gatekeeper"
+      ],
+      "choices": [
+        {
+          "label": "Where am I?",
+          "goto": "gk_nudge",
+          "lines": [
+            "Inside.",
+            "The wall is the first thing you were told and the last you’ll understand.",
+            "Walk it and it will be longer than you."
+          ]
+        },
+        {
+          "label": "Where is my shadow?",
+          "goto": "gk_nudge",
+          "sets": [
+            "asked_shadow"
+          ],
+          "lines": [
+            "Outside, where it was kept. We don’t hold them here.",
+            "A thing that follows you has no place in a city where nobody is followed.",
+            "It will wait. They’re patient. That’s the whole of their trouble."
+          ]
+        },
+        {
+          "label": "Who are you?",
+          "goto": "gk_nudge",
+          "gives": {
+            "fragments": [
+              "gatekeeper-edge"
+            ]
+          },
+          "lines": [
+            "I keep the gate. Before that I kept an edge.",
+            "A good edge is a long argument with a stone."
+          ]
+        },
+        {
+          "label": "The gate?",
+          "goto": "gk_nudge",
+          "lines": [
+            "It’s shut because it’s finished. Don’t knock."
+          ]
+        },
+        {
+          "label": "Show him what you’ve gathered",
+          "show": true
+        },
+        {
+          "label": "Leave"
+        }
+      ],
+      "show": {
+        "accepts": {
+          "water": {
+            "lines": [
+              "Yes. It’s the only thing here that isn’t ashamed to."
+            ],
+            "sets": [
+              "shown_water"
+            ]
+          },
+          "stones": {
+            "lines": [
+              "She counts well. Somebody should tell her where the count ends. Not me."
+            ],
+            "sets": [
+              "shown_stones"
+            ]
+          },
+          "dust": {
+            "lines": [
+              "Everything we sweep goes home."
+            ],
+            "sets": [
+              "shown_dust"
+            ]
+          },
+          "wall-face": {
+            "lines": [
+              "He’s been looking since before I had this beard."
+            ],
+            "sets": [
+              "shown_wall-face"
+            ]
+          },
+          "thread": {
+            "lines": [
+              "Ask her what the cloth is for. She won’t know either."
+            ],
+            "sets": [
+              "shown_thread"
+            ]
+          },
+          "dusk-stone": {
+            "lines": [
+              "She told you that? Then she likes you."
+            ],
+            "sets": [
+              "shown_dusk-stone"
+            ]
+          },
+          "invited": {
+            "requires": [
+              "time:night"
+            ],
+            "sets": [
+              "shown_invited",
+              "fence_hinted"
+            ],
+            "gives": {
+              "items": [
+                "plain-whetstone"
+              ]
+            },
+            "lines": [
+              "Invited. Not sent, not taken. Don’t ask by whom.",
+              "The answer is a different shape each time.",
+              "The small gate on the east edge. It won’t be forced.",
+              "It waits to be asked properly. Show it what you were given."
+            ]
+          },
+          "sky": {
+            "lines": [
+              "Down there, yes. It’s a long way to fall upward."
+            ],
+            "sets": [
+              "shown_sky"
+            ]
+          },
+          "older": {
+            "lines": [
+              "Don’t say that near the Watcher. He knows. It spoils his evenings."
+            ],
+            "sets": [
+              "shown_older"
+            ]
+          },
+          "plain-whetstone": {
+            "lines": [
+              "Keep it. It remembers the shape of a hand."
+            ]
+          }
+        },
+        "fallback": [
+          "That means nothing to him yet."
+        ]
+      }
+    },
+    {
+      "id": "gk_nudge",
+      "requires": [
+        "!listening"
+      ],
+      "speaker": "The Gatekeeper",
+      "goto": "gk_hub",
+      "lines": [
+        "The city is polite by day. Ask it at night.",
+        "First bring me what they’ve given you."
+      ]
+    },
+    {
+      "id": "gk_back",
+      "goto": "gk_hub"
+    }
+  ],
+  "gatekeeper_dusk": [
+    {
+      "id": "gk_dusk",
+      "speaker": "The Gatekeeper",
+      "lines": [
+        "That’s the bell. The city takes its coat off."
+      ]
+    }
   ]
 }

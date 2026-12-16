@@ -26,6 +26,14 @@ export function nodeById(id: string): DialogueNode | undefined {
   return byId.get(id);
 }
 
+/** Resolves a goto: the node itself, or the next one after it in its set whose requires pass. */
+export function resolveGoto(id: string, state: RequirementState): DialogueNode | undefined {
+  const target = byId.get(id);
+  if (!target || meetsRequirements(state, target.requires)) return target;
+  const set = Object.values(dialogue).find((nodes) => nodes.includes(target)) ?? [];
+  return set.slice(set.indexOf(target) + 1).find((n) => meetsRequirements(state, n.requires));
+}
+
 export function allDialogue(): DialogueNode[] {
   return Object.values(dialogue).flat();
 }

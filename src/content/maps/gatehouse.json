@@ -1,0 +1,291 @@
+{
+  "id": "gatehouse",
+  "name": "The Gatehouse",
+  "palette": "interior",
+  "region": "gatehouse",
+  "width": 16,
+  "height": 12,
+  "spawn": {
+    "x": 8,
+    "y": 10,
+    "facing": "up"
+  },
+  "ground": [
+    [11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11],
+    [11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,8,8,8,8,8,8,8,8,8,8,8,8,8,8,11],
+    [11,11,11,11,11,11,11,11,7,11,11,11,11,11,11,11]
+  ],
+  "objects": [
+    [0,0,24,24,24,24,24,24,24,24,24,0,29,0,0,0],
+    [0,0,24,24,24,24,24,24,24,24,24,0,0,0,0,0],
+    [0,21,21,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,21,21,22,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,23,23,0,0,0,0],
+    [25,0,0,0,0,20,0,0,0,0,23,23,0,26,26,0],
+    [25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,28,28,0,31,0,30,0,0,0,0,0,0,0,27,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0]
+  ],
+  "collision": [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1],
+    [1,0,0,0,0,1,0,0,0,0,1,1,0,1,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,0,1,0,1,0,0,0,0,0,0,0,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1]
+  ],
+  "npcs": [
+    {
+      "id": "gatekeeper",
+      "x": 8,
+      "y": 5,
+      "facing": "right",
+      "dialogue": "gatekeeper",
+      "key": true,
+      "sprite": "gatekeeper",
+      "size": {
+        "w": 2,
+        "h": 3
+      },
+      "schedule": {
+        "dusk": {
+          "x": 12,
+          "y": 2,
+          "facing": "up",
+          "dialogue": "gatekeeper_dusk"
+        }
+      }
+    }
+  ],
+  "exits": [
+    {
+      "x": 8,
+      "y": 11,
+      "toMap": "gate_yard",
+      "toX": 15,
+      "toY": 11,
+      "facing": "down"
+    }
+  ],
+  "interactables": [
+    {
+      "id": "grindstone",
+      "x": 10,
+      "y": 5,
+      "w": 2,
+      "h": 2,
+      "variants": [
+        {
+          "requires": [
+            "time:night"
+          ],
+          "lines": [],
+          "action": "dream:grindstone"
+        },
+        {
+          "lines": [
+            "A great grindstone, grooved deep. It hums if you put your ear to it.",
+            "Not now."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anvil",
+      "x": 5,
+      "y": 6,
+      "variants": [
+        {
+          "lines": [
+            "Pale with use.",
+            "A hammer rests on it as though the last blow is still being decided."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "x": 1,
+      "y": 2,
+      "w": 2,
+      "h": 2,
+      "variants": [
+        {
+          "lines": [
+            "Banked. Warm, though no one is feeding it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bellows",
+      "x": 3,
+      "y": 3,
+      "variants": [
+        {
+          "lines": [
+            "They breathe in. You don’t see them breathe out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knives_1",
+      "x": 2,
+      "y": 0,
+      "w": 3,
+      "h": 2,
+      "variants": [
+        {
+          "lines": [
+            "Hundreds of knives.",
+            "Each hangs from its own nail, each nail has a name scratched beneath,",
+            "worn nearly smooth."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knives_2",
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 2,
+      "variants": [
+        {
+          "lines": [
+            "A knife for fish. A knife for bread.",
+            "A knife for something that has no name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knives_3",
+      "x": 8,
+      "y": 0,
+      "w": 3,
+      "h": 2,
+      "variants": [
+        {
+          "lines": [
+            "One nail has no name beneath it. It’s waiting."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tool_rack",
+      "x": 0,
+      "y": 6,
+      "h": 2,
+      "variants": [
+        {
+          "lines": [
+            "Tongs, rasps, files, a hook for no purpose you can name."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "x": 13,
+      "y": 6,
+      "w": 2,
+      "variants": [
+        {
+          "lines": [
+            "Names, crossed out in neat lines. The last line is blank.",
+            "The pen beside it is wet."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barrel",
+      "x": 14,
+      "y": 9,
+      "variants": [
+        {
+          "lines": [
+            "Rainwater. A knife lies at the bottom, sharpening itself in the dark."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cot",
+      "x": 1,
+      "y": 9,
+      "w": 2,
+      "variants": [
+        {
+          "requires": [
+            "listening"
+          ],
+          "lines": [],
+          "action": "rest"
+        },
+        {
+          "lines": [
+            "You’re not tired. Not yet."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "x": 12,
+      "y": 0,
+      "variants": [
+        {
+          "lines": [
+            "From here the wall is all you can see."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "x": 6,
+      "y": 9,
+      "variants": [
+        {
+          "lines": [
+            "Handles of horn, unfitted. Waiting for blades."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whetstones",
+      "x": 4,
+      "y": 9,
+      "variants": [
+        {
+          "lines": [
+            "Worn to slivers. Every one has the same dip in the middle."
+          ]
+        }
+      ]
+    }
+  ]
+}

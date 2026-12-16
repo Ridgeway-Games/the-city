@@ -1,6 +1,8 @@
 import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE as T } from "./config";
 import type { ColorRole, Palette } from "./palette";
-import { GROUND, OBJECT } from "./tiles";
+import { drawScenery, type SceneEnv } from "./scenery";
+import { drawNpc } from "./sprites";
+import { GROUND, OBJECT, OBJECT_SIZE } from "./tiles";
 import type { Avatar, Direction, MapDef, TimeOfDay } from "./types";
 
 type Ctx = CanvasRenderingContext2D;
@@ -19,6 +21,19 @@ function drawGround(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
     const o = Math.floor(t / 900 + tx + ty * 2) % 4;
     rect(ctx, pal, def.detail, px + 2 + o * 2, py + 5, 4, 1);
     rect(ctx, pal, def.detail, px + 9 - o, py + 11, 4, 1);
+  } else if (id === 8) {
+    // Flagstones.
+    rect(ctx, pal, def.detail, px, py + 15, T, 1);
+    rect(ctx, pal, def.detail, px + (ty % 2 === 0 ? 7 : 15), py, 1, T);
+  } else if (id === 10) {
+    // Great courses of stone, too tall to see the top of.
+    rect(ctx, pal, def.detail, px, py + 7, T, 1);
+    rect(ctx, pal, def.detail, px, py + 15, T, 1);
+    rect(ctx, pal, def.detail, px + (tx % 2 === 0 ? 4 : 12), py, 1, 7);
+    rect(ctx, pal, def.detail, px + (tx % 2 === 0 ? 12 : 4), py + 8, 1, 7);
+  } else if (id === 11) {
+    rect(ctx, pal, def.detail, px + 7, py, 2, T);
+    rect(ctx, pal, def.detail, px, py + 14, T, 2);
   } else if (id === 2) {
     if ((tx + ty) % 2 === 0) rect(ctx, pal, def.detail, px + 4, py + 10, 1, 1);
     else rect(ctx, pal, def.detail, px + 11, py + 4, 1, 1);
@@ -29,7 +44,7 @@ function drawGround(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
   }
 }
 
-function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number) {
+function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, env: SceneEnv) {
   switch (id) {
     case OBJECT.TREE:
       rect(ctx, pal, "earth_dark", px + 7, py + 11, 2, 4);
@@ -75,6 +90,8 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number) 
       for (let i = 3; i < 14; i += 3) rect(ctx, pal, "shadow", px + i, py + 5, 1, 10);
       rect(ctx, pal, "shadow", px + 2, py + 5, 12, 1);
       break;
+    default:
+      drawScenery(ctx, pal, id, px, py, env);
   }
 }
 
@@ -129,6 +146,15 @@ export interface RenderNpc {
   h: number;
   facing: Direction;
   key: boolean;
+  sprite: string;
+}
+
+/** True on the first tile of a piece of scenery that spans several tiles. */
+function isAnchor(map: MapDef, id: number, tx: number, ty: number, size: readonly [number, number]): boolean {
+  let dx = 0, dy = 0;
+  while (map.objects[ty]?.[tx - dx - 1] === id) dx++;
+  while (map.objects[ty - dy - 1]?.[tx] === id) dy++;
+  return dx % size[0] === 0 && dy % size[1] === 0;
 }
 
 export interface RenderView {
@@ -145,6 +171,8 @@ export interface RenderView {
   clock: TimeOfDay;
   /** NPCs present right now, already resolved for the time of day. */
   npcs: RenderNpc[];
+  /** The small east gate has been unlatched. */
+  gateOpen: boolean;
   /** 0 to 1: how far the screen is faded to ink. */
   fade: number;
 }
@@ -164,14 +192,19 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
   for (let ty = y0; ty <= y1; ty++)
     for (let tx = x0; tx <= x1; tx++)
       drawGround(ctx, pal, map.ground[ty]?.[tx] ?? 0, tx * T - camX, ty * T - camY, tx, ty, v.time);
-  for (let ty = y0; ty <= y1; ty++)
-    for (let tx = x0; tx <= x1; tx++) {
+  const env: SceneEnv = { clock: v.clock, gateOpen: v.gateOpen, indoor: map.palette === "interior" };
+  // Large scenery is drawn from its first tile, which may sit a few tiles outside the view.
+  for (let ty = Math.max(0, y0 - 3); ty <= y1; ty++)
+    for (let tx = Math.max(0, x0 - 3); tx <= x1; tx++) {
       const o = map.objects[ty]?.[tx] ?? 0;
-      if (o) drawObject(ctx, pal, o, tx * T - camX, ty * T - camY);
+      if (!o) continue;
+      const size = OBJECT_SIZE[o];
+      if (size ? !isAnchor(map, o, tx, ty, size) : tx < x0 || ty < y0) continue;
+      drawObject(ctx, pal, o, tx * T - camX, ty * T - camY, env);
     }
   for (const n of v.npcs) {
     if (n.x + n.w - 1 < x0 || n.x > x1 || n.y < y0 || n.y - n.h + 1 > y1) continue;
-    drawCharacter(ctx, pal, n.x * T - camX, (n.y - n.h + 1) * T - camY, n.facing, n.key ? "accent" : "clay", { w: n.w, h: n.h });
+    drawNpc(ctx, pal, n.x * T - camX, (n.y - n.h + 1) * T - camY, n);
   }
   drawCharacter(ctx, pal, v.playerPx - camX, v.playerPy - camY, v.facing, "water_dark", { variant: v.avatar });
   drawClock(ctx, pal, v.clock);

@@ -65,9 +65,15 @@ export function pickVariant(it: Interactable, state: RequirementState): Interact
   return it.variants.find((v) => meetsRequirements(state, v.requires));
 }
 
-export function isBlocked(map: MapDef, x: number, y: number, time: TimeOfDay = "day"): boolean {
+const DAY: RequirementState = { flags: {}, time: "day", fragments: [], inventory: [], dreamsRead: [] };
+
+/** Pass the game state so schedules and opened gates count; a bare time of day also works. */
+export function isBlocked(map: MapDef, x: number, y: number, when: TimeOfDay | RequirementState = "day"): boolean {
+  const state = typeof when === "string" ? { ...DAY, time: when } : when;
+  const time = state.time;
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return true;
   if ((map.collision[y]?.[x] ?? 1) !== 0) return true;
-  if (interactableAt(map, x, y)?.solid) return true;
+  const thing = interactableAt(map, x, y);
+  if (thing?.solid && !(thing.openWhen && meetsRequirements(state, thing.openWhen))) return true;
   return map.npcs.some((n) => npcCovers(n, time, x, y));
 }

@@ -5,7 +5,7 @@ export type Action = Direction | "confirm" | "cancel" | "select";
 export type TimeOfDay = "day" | "dusk" | "night";
 export type Avatar = "a" | "b";
 
-export type GameMode = "title" | "avatar" | "cutscene" | "playing" | "dialogue" | "choice" | "show" | "menu";
+export type GameMode = "title" | "avatar" | "cutscene" | "playing" | "dialogue" | "choice" | "show" | "ending" | "menu";
 
 /** The whole persistent game state. Must stay JSON-serialisable. */
 export interface GameState {
