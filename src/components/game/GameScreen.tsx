@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { GAME_TITLE, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/game/config";
 import { Engine, type UiSnapshot } from "@/game/engine";
+import { audio } from "@/game/audio";
 import { AVATAR_SCALE, AVATAR_SLOTS } from "@/game/render";
 import { getPalette } from "@/game/palette";
 import { TouchControls } from "./TouchControls";
@@ -53,6 +54,17 @@ export function GameScreen() {
       window.removeEventListener("pagehide", persist);
     };
   }, [engine]);
+
+  // Browsers keep sound off until the first key press or tap.
+  useEffect(() => {
+    const unlock = () => audio.unlock();
+    window.addEventListener("keydown", unlock);
+    window.addEventListener("pointerdown", unlock);
+    return () => {
+      window.removeEventListener("keydown", unlock);
+      window.removeEventListener("pointerdown", unlock);
+    };
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");

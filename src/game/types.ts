@@ -23,4 +23,12 @@ export interface GameState {
   inventory: string[];
   revealedRegions: string[];
   notes: string[];
+  settings: Settings;
+}
+
+export interface Settings {
+  /** 0 to 1. */
+  musicVolume: number;
+  sfxVolume: number;
+  muted: boolean;
 }

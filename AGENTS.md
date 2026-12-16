@@ -37,3 +37,5 @@ use the editor.
 - Game progress and discovered dialogue are validated and saved in localStorage, restored after hydration; no game server functions or online integrations. Why: the game runs locally without accounts or network services.
 - Content JSON (maps, dialogue, fragments, items) is validated with the Zod schemas in src/game/schema.ts, and content types are inferred from them. Why: one definition of each content format.
 - Dev-only tools (the debug panel) render only when import.meta.env.DEV is true. Why: they must never reach the published game.
+- All sound is synthesised with the Web Audio API in src/game/audio (no audio files or libraries); game code calls only the facade in src/game/audio.ts. Why: the game stays self-contained and offline.
+- Tile layers of the Chapter 1 maps come from scripts/build-maps.ts; hand-edit only the other fields of those map files. Why: large layers are never typed by hand.

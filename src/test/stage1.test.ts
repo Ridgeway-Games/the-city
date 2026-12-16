@@ -226,6 +226,7 @@ describe("new game and saves", () => {
     expect(load()).toEqual({
       mapId: "village", player: { x: 9, y: 6, facing: "down" }, flags: { met_keeper: true }, discovered: ["keeper_first:0"],
       time: "day", duskMs: 0, avatar: null, fragments: [], dreamsRead: [], inventory: [], revealedRegions: [], notes: [],
+      settings: { musicVolume: 0.6, sfxVolume: 0.8, muted: false },
     });
   });
 });

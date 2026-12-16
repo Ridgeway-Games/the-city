@@ -5,6 +5,7 @@ import uiCopy from "@/content/ui.json";
 import { NotebookMenu } from "./NotebookMenu";
 import { InventoryMenu } from "./InventoryMenu";
 import { CityMapMenu } from "./CityMapMenu";
+import { SoundMenu } from "./SoundMenu";
 import type { Action } from "@/game/types";
 import { GAME_TITLE } from "@/game/config";
 import type { Engine } from "@/game/engine";
@@ -18,14 +19,15 @@ import {
 import copy from "@/content/journal.json";
 import frameCopy from "@/content/frames.json";
 
-type View = "menu" | "notebook" | "inventory" | "map" | "hint" | "frame" | "custom";
+type View = "menu" | "notebook" | "inventory" | "map" | "sound" | "hint" | "frame" | "custom";
 /** These screens handle their own navigation. */
-const OWN_SCREENS: readonly View[] = ["notebook", "inventory", "map"];
+const OWN_SCREENS: readonly View[] = ["notebook", "inventory", "map", "sound"];
 
 const rootItems = [
   { id: "notebook", label: uiCopy.menu.notebook },
   { id: "inventory", label: uiCopy.menu.inventory },
   { id: "map", label: uiCopy.menu.map },
+  { id: "sound", label: uiCopy.menu.sound },
   { id: "hint", label: copy.hint },
   { id: "frame", label: uiCopy.menu.frame },
   { id: "resume", label: copy.resume },
@@ -216,6 +218,7 @@ export function JournalMenu({ ids, onClose, engine, frame, onPreview, onApply }:
   if (view === "notebook") return <NotebookMenu engine={engine} onBack={backToMenu} />;
   if (view === "inventory") return <InventoryMenu engine={engine} onBack={backToMenu} />;
   if (view === "map") return <CityMapMenu engine={engine} onBack={backToMenu} />;
+  if (view === "sound") return <SoundMenu engine={engine} onBack={backToMenu} />;
 
   return (
     <div className="journal-shade">

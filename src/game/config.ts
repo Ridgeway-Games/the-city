@@ -18,3 +18,7 @@ export const DUSK_DURATION_MS = 90_000;
 export const TIME_FADE_MS = 700;
 /** Length of each slow fade in and out of a dream vignette. */
 export const DREAM_FADE_MS = 1200;
+/** How long the music takes to change with the time of day. */
+export const MUSIC_CROSSFADE_MS = 3500;
+/** Volume controls move in steps of this size. */
+export const VOLUME_STEP = 0.2;

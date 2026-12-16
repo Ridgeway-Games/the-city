@@ -2,13 +2,16 @@ import { SAVE_KEY, START_MAP_ID } from "./config";
 import { getMap, isBlocked } from "./maps";
 import { revealedLines } from "./journal";
 import { z } from "zod";
-import type { GameState } from "./types";
+import type { GameState, Settings } from "./types";
+
+export const DEFAULT_SETTINGS: Settings = { musicVolume: 0.6, sfxVolume: 0.8, muted: false };
 
 export function createInitialState(): GameState {
   const map = getMap(START_MAP_ID);
   return {
     mapId: map.id, player: { ...map.spawn }, flags: {}, discovered: [],
     time: "day", duskMs: 0, avatar: null, fragments: [], dreamsRead: [], inventory: [], revealedRegions: [], notes: [],
+    settings: { ...DEFAULT_SETTINGS },
   };
 }
 
@@ -35,6 +38,9 @@ const savedState = z.object({
   inventory: z.array(z.string()).default([]),
   revealedRegions: z.array(z.string()).default([]),
   notes: z.array(z.string()).default([]),
+  settings: z
+    .object({ musicVolume: z.number().min(0).max(1), sfxVolume: z.number().min(0).max(1), muted: z.boolean() })
+    .default({ ...DEFAULT_SETTINGS }),
 });
 
 /** Invalid or outdated saves safely fall back to a fresh game. */

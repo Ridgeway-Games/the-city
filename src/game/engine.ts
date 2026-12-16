@@ -1,4 +1,4 @@
-import { AFTER_CUTSCENE_MAP_ID, DREAM_FADE_MS, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
+import { AFTER_CUTSCENE_MAP_ID, VOLUME_STEP, DREAM_FADE_MS, DUSK_DURATION_MS, MOVE_DURATION_MS, TEXT_SPEED_CPS, TILE_SIZE, TIME_FADE_MS } from "./config";
 import { dialogueSet, findDialogue, resolveGoto } from "./dialogue";
 import { meetsRequirements, setFlag } from "./flags";
 import { Input } from "./input";
@@ -6,11 +6,12 @@ import { getMap, interactableAt, isBlocked, mapIds, npcCovers, npcNow, pickVaria
 import { getPalette, PALETTE_NAMES, resolvePalette, type PaletteName } from "./palette";
 import { renderAvatarSelect, renderBlank, renderDream, renderTitle, renderWorld } from "./render";
 import { clearSave, createInitialState, load, save } from "./state";
-import { playSfx } from "./audio";
+import { audio, musicDirector, playSfx } from "./audio";
+import voices from "../content/voices.json";
 import { rememberLine } from "./journal";
 import { cityMap, dreams, fragments, items, notesFor, showables, type Showable } from "./collection";
 import uiCopy from "../content/ui.json";
-import type { Action, Avatar, DialogueChoice, DialogueNode, Direction, Dream, GameMode, GameState, Gives, TimeOfDay } from "./types";
+import type { Action, Avatar, DialogueChoice, DialogueNode, Direction, Dream, Settings, GameMode, GameState, Gives, TimeOfDay } from "./types";
 
 const DELTA: Record<Direction, [number, number]> = {
   up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
@@ -18,6 +19,7 @@ const DELTA: Record<Direction, [number, number]> = {
 const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
 const NEXT_TIME: Record<TimeOfDay, TimeOfDay> = { day: "dusk", dusk: "night", night: "day" };
 const AVATARS: Avatar[] = ["a", "b"];
+const speakerPitch: Record<string, number> = voices.speakers;
 
 function isPreGame(mode: GameMode): boolean {
   return mode === "title" || mode === "avatar" || mode === "cutscene";
@@ -110,8 +112,25 @@ export class Engine {
     if (saved) {
       this.state = saved;
       this.hasSave = true;
+      this.applySettings();
       if (this.mode === "title") this.cursor = this.titleOptions().indexOf("continue");
     }
+    this.emit();
+  }
+
+  private applySettings(): void {
+    const { musicVolume, sfxVolume, muted } = this.state.settings;
+    audio.setMusicVolume(musicVolume);
+    audio.setSfxVolume(sfxVolume);
+    audio.setMuted(muted);
+  }
+
+  /** From the Sound menu. Volumes snap to steps of 20%. */
+  updateSettings(patch: Partial<Settings>): void {
+    const snap = (v: number) => Math.min(1, Math.max(0, Math.round(v / VOLUME_STEP) * VOLUME_STEP));
+    const next = { ...this.state.settings, ...patch };
+    this.state.settings = { musicVolume: snap(next.musicVolume), sfxVolume: snap(next.sfxVolume), muted: next.muted };
+    this.applySettings();
     this.emit();
   }
 
@@ -204,9 +223,10 @@ export class Engine {
   /** A new game starts here; any earlier save is replaced once play begins. */
   pickAvatar(avatar: Avatar): void {
     if (this.mode !== "avatar") return;
-    this.state = { ...createInitialState(), avatar };
+    this.state = { ...createInitialState(), avatar, settings: this.state.settings };
     this.fade = null;
     this.mode = "cutscene";
+    playSfx("gateClose");
     this.emit();
   }
 
@@ -224,6 +244,8 @@ export class Engine {
     for (const a of actions) {
       if (a === "up" || a === "left") this.cursor = (this.cursor + count - 1) % count;
       else if (a === "down" || a === "right") this.cursor = (this.cursor + 1) % count;
+      else continue;
+      playSfx("menuMove");
     }
   }
 
@@ -238,6 +260,7 @@ export class Engine {
     if (this.mode === "menu") {
       let cancelHandled = false;
       for (const action of actions) {
+        playSfx(action === "confirm" ? "menuSelect" : action === "cancel" ? "menuBack" : "menuMove");
         const handled = this.menuActionHandler?.(action) ?? false;
         if (action === "cancel" && handled) cancelHandled = true;
       }
@@ -250,6 +273,10 @@ export class Engine {
     }
     const confirm = actions.includes("confirm");
     const cancel = actions.includes("cancel");
+    if (this.mode === "title" || this.mode === "avatar" || this.mode === "choice" || this.mode === "show") {
+      if (confirm) playSfx("menuSelect");
+      else if (cancel) playSfx("menuBack");
+    }
     if (this.mode === "title") {
       this.moveCursor(actions, this.titleOptions().length);
       if (confirm) this.chooseTitle(this.cursor);
@@ -304,6 +331,7 @@ export class Engine {
     const [dx, dy] = DELTA[dir];
     if (!isBlocked(this.map, p.x + dx, p.y + dy, this.state)) {
       this.move = { fromX: p.x, fromY: p.y, t: 0 };
+      playSfx("step");
       p.x += dx;
       p.y += dy;
     }
@@ -363,6 +391,8 @@ export class Engine {
   /** Day → dusk → night, and resting at night returns to day. */
   rest(): void {
     this.setTime(NEXT_TIME[this.state.time]);
+    playSfx("rest");
+    playSfx("bell");
   }
 
   // ---- Conversations ----
@@ -421,7 +451,11 @@ export class Engine {
       if (this.talk) this.talk.gotFragment = true;
       playSfx("clueAdded");
     }
-    for (const id of gives?.items ?? []) if (!this.state.inventory.includes(id)) this.state.inventory.push(id);
+    for (const id of gives?.items ?? []) {
+      if (this.state.inventory.includes(id)) continue;
+      this.state.inventory.push(id);
+      playSfx("itemFound");
+    }
   }
 
   private canShow(): Showable[] {
@@ -595,7 +629,10 @@ export class Engine {
       return;
     }
     const line = d.lines[d.line] ?? "";
+    const typed = Math.floor(d.chars);
     d.chars = Math.min(line.length, d.chars + (dt / 1000) * TEXT_SPEED_CPS);
+    // One blip per character, pitched by who is speaking.
+    if (Math.floor(d.chars) > typed && line[Math.floor(d.chars) - 1] !== " ") playSfx("textBlip", { pitch: speakerPitch[d.speaker] ?? voices.default });
     if (d.chars >= line.length && d.nodeId) rememberLine(this.state.discovered, d.nodeId, d.line);
     if (!actions.includes("confirm") && !actions.includes("cancel")) return;
     if (d.chars < line.length) {
@@ -663,6 +700,7 @@ export class Engine {
   resetSave(): void {
     clearSave();
     this.state = createInitialState();
+    this.applySettings();
     this.savedKey = "";
     this.hasSave = false;
     this.talk = null;
@@ -714,6 +752,7 @@ export class Engine {
       this.savedKey = stateKey;
       this.persist();
     }
+    musicDirector.sync({ mode: this.liveMode, time: this.state.time, interior: this.map.palette === "interior" });
     const s = this.snapshot();
     const key = JSON.stringify(s);
     if (key === this.lastSnapKey) return;

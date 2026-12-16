@@ -368,3 +368,15 @@ html, body {
 .map-question p { margin: 12px 0 0; font-size: 9px; line-height: 1.8; }
 .map-panel .journal-footer { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .map-here { animation: none; } }
+
+/* Sound settings */
+.sound-rows { display: grid; gap: 10px; }
+.sound-row { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px; border: 1px solid var(--pal-chalk); font-size: 9px; }
+.sound-row[data-cursor="true"] { border-color: var(--pal-ink); background: var(--pal-chalk); }
+.sound-label { flex: 1; line-height: 1.6; }
+.sound-toggle { min-width: 64px; min-height: 34px; padding: 4px 10px; font-size: 9px; }
+.sound-step { width: 32px; height: 32px; border: 0; border-radius: 4px; background: var(--pal-stone); color: var(--pal-paper); font-family: inherit; font-size: 12px; cursor: pointer; }
+.sound-pips { display: flex; gap: 3px; }
+.sound-pip { width: 8px; height: 16px; background: var(--pal-paper); border: 1px solid var(--pal-ink); }
+.sound-pip[data-on="true"] { background: var(--pal-ink); }
+.sound-value { width: 38px; text-align: right; font-size: 8px; }

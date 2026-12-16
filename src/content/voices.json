@@ -1,0 +1,12 @@
+{
+  "default": 520,
+  "speakers": {
+    "The Gatekeeper": 196,
+    "The Wellkeeper": 440,
+    "The Child": 784,
+    "The Sweeper": 330,
+    "The Watcher": 262,
+    "The Weaver": 587,
+    "The Tester": 494
+  }
+}
