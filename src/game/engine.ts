@@ -4,7 +4,7 @@ import { meetsRequirements, setFlag } from "./flags";
 import { Input } from "./input";
 import { getMap, interactableAt, isBlocked, mapIds, npcCovers, npcNow, pickVariant, regionIds } from "./maps";
 import { getPalette, PALETTE_NAMES, resolvePalette, type PaletteName } from "./palette";
-import { renderAvatarSelect, renderBlank, renderDream, renderTitle, renderWorld } from "./render";
+import { renderAvatarSelect, renderDream, renderTitle, renderWorld } from "./render";
 import { clearSave, createInitialState, load, save } from "./state";
 import { audio, musicDirector, playSfx } from "./audio";
 import voices from "../content/voices.json";
@@ -765,7 +765,7 @@ export class Engine {
     const live = this.liveMode;
     if (live === "title") return renderTitle(ctx, pal);
     if (live === "avatar") return renderAvatarSelect(ctx, pal, this.cursor);
-    if (live === "cutscene") return renderBlank(ctx, pal);
+    if (live === "cutscene") return renderDream(ctx, getPalette("night"), dreams.find((d) => d.id === "grindstone")?.vignettes[1]?.shapes ?? [], 0);
     if (live === "dream" && this.dreaming) {
       const d = this.dreaming;
       const alpha = d.phase === "in" ? 1 - d.t : d.phase === "out" ? d.t : 0;

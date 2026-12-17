@@ -142,7 +142,7 @@ export const itemsSchema = z.array(z.object({ id: z.string(), name: z.string(), 
 
 const role = z.enum([
   "ink", "shadow", "stone", "chalk", "paper", "grass_dark", "grass_mid", "grass_light", "field",
-  "earth_dark", "earth_mid", "clay", "water_dark", "water", "sky", "accent",
+  "earth_dark", "earth_mid", "clay", "water_dark", "water", "sky", "accent", "traveller_pink",
 ]);
 const n = z.number();
 /** Dream shapes, in the 160 × 144 screen, coloured by night palette role. */

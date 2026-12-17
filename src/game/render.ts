@@ -96,7 +96,7 @@ function drawObject(ctx: Ctx, pal: Palette, id: number, px: number, py: number, 
 }
 
 export interface FigureOptions {
-  /** Player avatar: "a" is bare-headed, "b" wears a brimmed hat. */
+  /** Both travellers wear hats; "a" wears blue and "b" dusky pink. */
   variant?: Avatar;
   /** Size in tiles; the figure is scaled to fill it. */
   w?: number;
@@ -108,7 +108,7 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
   const kx = o.w ?? 1, ky = o.h ?? 1;
   const r = (role: ColorRole, x: number, y: number, w: number, h: number) => rect(ctx, pal, role, px + x * kx, py + y * ky, w * kx, h * ky);
   r("shadow", 4, 14, 8, 2);
-  r(body, 4, 7, 8, 7);
+  r(o.variant === "b" ? "traveller_pink" : body, 4, 7, 8, 7);
   r("paper", 5, 2, 6, 6);
   if (facing === "down") {
     r("ink", 6, 5, 1, 1);
@@ -116,7 +116,7 @@ export function drawCharacter(ctx: Ctx, pal: Palette, px: number, py: number, fa
   } else if (facing === "left") r("ink", 5, 5, 1, 1);
   else if (facing === "right") r("ink", 10, 5, 1, 1);
   else r("ink", 5, 2, 6, 3);
-  if (o.variant === "b") {
+  if (o.variant) {
     r("earth_dark", 5, 0, 6, 2);
     r("earth_dark", 3, 2, 10, 1);
   } else r("ink", 5, 1, 6, 2);

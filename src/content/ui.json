@@ -5,10 +5,10 @@
   },
   "chooseSoul": "Choose your soul",
   "avatars": {
-    "a": "The bare-headed traveller",
-    "b": "The traveller in the hat"
+    "a": "The traveller in blue with a hat",
+    "b": "The traveller in dusky pink with a hat"
   },
-  "cutsceneLine": "The gate closes behind you.",
+  "cutsceneLine": "The gate closes behind you…",
   "skip": "Skip",
   "show": "Show",
   "notebookLine": "A new phrase is written in the notebook.",

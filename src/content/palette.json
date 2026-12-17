@@ -15,7 +15,8 @@
     "water_dark":  "#3f6178",
     "water":       "#6f98a8",
     "sky":         "#a9c6c9",
-    "accent":      "#d1a03d"
+    "accent":      "#d1a03d",
+    "traveller_pink": "#b77d8c"
   },
   "dusk": {
     "ink":         "#1a1b2a",
@@ -33,7 +34,8 @@
     "water_dark":  "#2e4560",
     "water":       "#55738c",
     "sky":         "#d09a82",
-    "accent":      "#e0a84a"
+    "accent":      "#e0a84a",
+    "traveller_pink": "#ad7487"
   },
   "interior": {
     "ink":         "#231c1e",
@@ -51,7 +53,8 @@
     "water_dark":  "#43566a",
     "water":       "#7391a0",
     "sky":         "#b9b8a6",
-    "accent":      "#e0a93f"
+    "accent":      "#e0a93f",
+    "traveller_pink": "#bd8391"
   },
   "night": {
     "ink":         "#10121f",
@@ -69,7 +72,8 @@
     "water_dark":  "#151a33",
     "water":       "#2b3a6b",
     "sky":         "#1b2140",
-    "accent":      "#e0b24a"
+    "accent":      "#e0b24a",
+    "traveller_pink": "#8e617a"
   },
   "interior_night": {
     "ink":         "#14101a",
@@ -87,7 +91,8 @@
     "water_dark":  "#1e2740",
     "water":       "#3a4f72",
     "sky":         "#252a48",
-    "accent":      "#e6b450"
+    "accent":      "#e6b450",
+    "traveller_pink": "#9e6e83"
   },
   "frameColours": {
     "putty":       "#c9c6b8",

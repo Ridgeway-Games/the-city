@@ -21,10 +21,12 @@ describe("case colours", () => {
     expect(defaultFramePreference().theme).toBe("default");
   });
 
-  it("keeps Default free of casing overrides and canvas palettes at 16 roles", () => {
+  it("keeps Default free of casing overrides and preserves the scenery roles alongside traveller pink", () => {
     expect(getFrameVariables(defaultFramePreference())).toEqual({});
     expect(PALETTE_NAMES).toEqual(["day", "dusk", "night", "interior", "interior_night"]);
-    expect(Object.keys(getPalette("day"))).toHaveLength(16);
+    const { traveller_pink, ...scenery } = getPalette("day");
+    expect(Object.keys(scenery)).toHaveLength(16);
+    expect(traveller_pink).toBe(paletteData.day.traveller_pink);
   });
 
   it("saves and restores the Classic choice locally", () => {
