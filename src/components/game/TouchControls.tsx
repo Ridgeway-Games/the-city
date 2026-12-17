@@ -14,9 +14,12 @@ function Btn({ input, action, label, className }: { input: Input; action: Action
       type="button"
       aria-label={label}
       className={className}
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
       onPointerDown={down}
       onPointerUp={up}
       onPointerCancel={up}
+      onLostPointerCapture={up}
       onContextMenu={(e) => e.preventDefault()}
     >
       {action === "confirm" ? "A" : action === "cancel" ? "B" : ""}

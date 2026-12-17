@@ -44,8 +44,16 @@ export class AudioSystem {
 
   /** Call from the first key press or tap: browsers keep audio silent until then. */
   unlock(): void {
+    // Safari can otherwise treat Web Audio as ambient sound, governed by silent mode.
+    // This optional API must never prevent playback in browsers that lack it.
+    try {
+      const session = typeof navigator === "undefined" ? undefined :
+        (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
+    } catch { /* retain ordinary Web Audio when session selection is unavailable */ }
     if (this.ctx) {
-      if (this.ctx.state === "suspended" && !this.hidden()) void this.ctx.resume().catch(() => {});
+      // iOS also reports "interrupted" after calls or switching audio outputs.
+      if (this.ctx.state !== "running" && this.ctx.state !== "closed" && !this.hidden()) void this.ctx.resume().catch(() => {});
       return;
     }
     try {

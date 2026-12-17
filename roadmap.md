@@ -1,4 +1,6 @@
 # Local-only game
+- [x] Request media playback audio on phones; check first-tap sound, suspended audio recovery and interruption handling (physical iPhone silent-mode check remains unverified).
+- [x] Prevent D-pad selection and dragging; verify held input releases after dragging or cancellation.
 - [x] Replace AI journal and hints with static JSON.
 - [x] Remove online game calls and integration dependencies.
 - [x] Autosave and restore progress and clues in localStorage.

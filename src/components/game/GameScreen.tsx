@@ -60,9 +60,11 @@ export function GameScreen() {
     const unlock = () => audio.unlock();
     window.addEventListener("keydown", unlock);
     window.addEventListener("pointerdown", unlock);
+    window.addEventListener("touchend", unlock, { passive: true });
     return () => {
       window.removeEventListener("keydown", unlock);
       window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchend", unlock);
     };
   }, []);
 
