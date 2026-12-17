@@ -23,19 +23,23 @@ describe("traveller presentation", () => {
     }
   });
 
-  it("draws the existing gate and detached-shadow dream still throughout the opening", () => {
+  it.each(["a", "b"] as const)("matches the opening outfit to traveller %s without changing the gate, shadow or dream", (avatar) => {
     const engine = new Engine();
     engine.chooseTitle(0);
-    engine.pickAvatar("b");
+    engine.pickAvatar(avatar);
     expect(engine.mode).toBe("cutscene");
     const expected = canvasProbe();
     const shapes = dreams.find((dream) => dream.id === "grindstone")!.vignettes[1]!.shapes;
-    renderDream(expected.ctx, getPalette("night"), shapes, 0);
+    const original = structuredClone(shapes);
+    const outfit = avatar === "b" ? "traveller_pink" : "water_dark";
+    renderDream(expected.ctx, getPalette("night"), shapes.map((shape) => shape.role === "water" ? { ...shape, role: outfit } : shape), 0);
     const first = canvasProbe();
     engine.render(first.ctx, 0);
     const later = canvasProbe();
     engine.render(later.ctx, 5000);
     expect(first.pixels).toEqual(expected.pixels);
     expect(later.pixels).toEqual(first.pixels);
+    expect(first.pixels).toContainEqual([getPalette("night")[outfit], 75, 67, 7, 10]);
+    expect(shapes).toEqual(original);
   });
 });

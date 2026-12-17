@@ -765,7 +765,11 @@ export class Engine {
     const live = this.liveMode;
     if (live === "title") return renderTitle(ctx, pal);
     if (live === "avatar") return renderAvatarSelect(ctx, pal, this.cursor);
-    if (live === "cutscene") return renderDream(ctx, getPalette("night"), dreams.find((d) => d.id === "grindstone")?.vignettes[1]?.shapes ?? [], 0);
+    if (live === "cutscene") {
+      const shapes = dreams.find((d) => d.id === "grindstone")?.vignettes[1]?.shapes ?? [];
+      const outfit = this.state.avatar === "b" ? "traveller_pink" : "water_dark";
+      return renderDream(ctx, getPalette("night"), shapes.map((shape) => shape.role === "water" ? { ...shape, role: outfit } : shape), 0);
+    }
     if (live === "dream" && this.dreaming) {
       const d = this.dreaming;
       const alpha = d.phase === "in" ? 1 - d.t : d.phase === "out" ? d.t : 0;
