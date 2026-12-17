@@ -59,6 +59,13 @@
   "chapterHints": [
     {
       "when": [
+        "chapter_started",
+        "!n>=3:talked_wellkeeper|talked_child|talked_sweeper|talked_watcher|talked_weaver|met_gatekeeper"
+      ],
+      "text": "Talk to more people"
+    },
+    {
+      "when": [
         "fence_open"
       ],
       "text": "The small gate in the east stands open. Walk through it."

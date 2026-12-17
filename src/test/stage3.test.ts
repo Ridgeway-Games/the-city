@@ -125,8 +125,8 @@ describe("dreams", () => {
 describe("notes and hints", () => {
   it("writes each note once its flag is set, in order", () => {
     expect(notesFor({})).toEqual([]);
-    expect(notesFor({ listening: true, chapter_started: true })).toEqual(["find-gatekeeper", "ask-at-night"]);
-    expect(notes.map((n) => n.flag)).toEqual(["chapter_started", "asked_shadow", "met_gatekeeper", "listening", "saw_gate_shadow", "fence_hinted"]);
+    expect(notesFor({ listening: true, chapter_started: true })).toEqual(["talk-more-people", "ask-at-night"]);
+    expect(notes.map((n) => n.flag)).toEqual(["chapter_started", "chapter_started", "asked_shadow", "met_gatekeeper", "listening", "saw_gate_shadow", "fence_hinted"]);
     const engine = new Engine();
     engine.teleport("gate_yard", 23, 4);
     engine.debugSetFlag("chapter_started", true);
@@ -134,13 +134,36 @@ describe("notes and hints", () => {
     engine.debugSetTime("night");
     interact(engine);
     read(engine);
-    expect(engine.state.notes).toEqual(["find-gatekeeper", "waiting-at-gate"]);
-    expect(load()?.notes).toEqual(["find-gatekeeper", "waiting-at-gate"]);
+    expect(engine.state.notes).toEqual(["talk-more-people", "waiting-at-gate"]);
+    expect(load()?.notes).toEqual(["talk-more-people", "waiting-at-gate"]);
   });
   it("gives a Chapter 1 hint that follows progress", () => {
     const state = { flags: { chapter_started: true }, time: "day" as const, fragments: [], inventory: [], dreamsRead: [] };
+    expect(journalHint([], state)).toBe("Talk to more people");
+    expect(journalHint([], { ...state, flags: { chapter_started: true, talked_child: true, talked_weaver: true, met_gatekeeper: true, listening: true } })).toBe("Rest on the bench or the cot until dark.");
+  });
+  it("withholds gatekeeper hints and notes until three different people have been spoken to", () => {
+    const flags: Record<string, boolean> = { chapter_started: true };
+    const state = { flags, time: "day" as const, fragments: [], inventory: [], dreamsRead: [] };
+    for (const person of [null, "talked_child", "talked_weaver"]) {
+      if (person) flags[person] = true;
+      expect(journalHint([], state)).toBe("Talk to more people");
+      expect(notesFor(flags)).toEqual(["talk-more-people"]);
+    }
+    flags["talked_child"] = true; // Repeating a conversation is not another person.
+    flags["talked_sweeper"] = false;
+    expect(journalHint([], state)).toBe("Talk to more people");
+    flags["talked_sweeper"] = true;
     expect(journalHint([], state)).toBe("Speak to everyone in the yard, twice. Then find the gatekeeper.");
-    expect(journalHint([], { ...state, flags: { chapter_started: true, met_gatekeeper: true, listening: true } })).toBe("Rest on the bench or the cot until dark.");
+    expect(notesFor(flags)).toEqual(["find-gatekeeper"]);
+  });
+  it("does not reveal gatekeeper hints early even if the player met him or found the dream", () => {
+    const state = { flags: { chapter_started: true, met_gatekeeper: true }, time: "night" as const, fragments: ["invited"], inventory: [], dreamsRead: [] };
+    expect(journalHint([], state)).toBe("Talk to more people");
+    expect(notesFor(state.flags)).not.toContain("find-gatekeeper");
+    const flags = { ...state.flags, talked_child: true, talked_weaver: true };
+    expect(journalHint([], { ...state, flags })).toBe("Show the gatekeeper what the grindstone told you.");
+    expect(notesFor(flags)).toContain("find-gatekeeper");
   });
 });
 

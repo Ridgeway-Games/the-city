@@ -161,7 +161,7 @@ export const dreamsSchema = z.array(
     vignettes: z.array(z.object({ text: z.string(), shapes: z.array(shape) })).length(4),
   }),
 );
-export const notesSchema = z.array(z.object({ id: z.string(), flag: z.string(), text: z.string() }));
+export const notesSchema = z.array(z.object({ id: z.string(), flag: z.string(), requires: ids.optional(), text: z.string() }));
 
 const point = z.tuple([n, n]);
 export const cityMapSchema = z.object({

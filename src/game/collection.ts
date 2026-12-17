@@ -4,6 +4,7 @@ import dreamData from "../content/dreams.json";
 import noteData from "../content/notes.json";
 import cityMapData from "../content/city_map.json";
 import { cityMapSchema, dreamsSchema, fragmentsSchema, itemsSchema, notesSchema } from "./schema";
+import { meetsRequirements } from "./flags";
 
 export const fragments = fragmentsSchema.parse(fragmentData);
 export const items = itemsSchema.parse(itemData);
@@ -18,7 +19,7 @@ export const realItems = items.filter((i) => !i.dev);
 
 /** Ids of the notes whose flag is set, in notes.json order. */
 export function notesFor(flags: Record<string, boolean>): string[] {
-  return notes.filter((note) => flags[note.flag] === true).map((note) => note.id);
+  return notes.filter((note) => flags[note.flag] === true && meetsRequirements(flags, note.requires)).map((note) => note.id);
 }
 
 export interface Showable {

@@ -1,7 +1,14 @@
 [
   {
+    "id": "talk-more-people",
+    "flag": "chapter_started",
+    "requires": ["!n>=3:talked_wellkeeper|talked_child|talked_sweeper|talked_watcher|talked_weaver|met_gatekeeper"],
+    "text": "Talk to more people"
+  },
+  {
     "id": "find-gatekeeper",
     "flag": "chapter_started",
+    "requires": ["n>=3:talked_wellkeeper|talked_child|talked_sweeper|talked_watcher|talked_weaver|met_gatekeeper"],
     "text": "I should find the gatekeeper."
   },
   {
