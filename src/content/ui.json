@@ -1,4 +1,8 @@
 {
+  "home": {
+    "tagline": "Quiet is nothing as it seems in the City With No Shadows…",
+    "openGame": "Open The City With No Shadows game"
+  },
   "title": {
     "begin": "Begin",
     "continue": "Continue"

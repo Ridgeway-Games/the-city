@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { GAME_TITLE } from "@/game/config";
-import { GameScreen } from "@/components/game/GameScreen";
+import cover from "@/assets/city-cover.png.asset.json";
+import uiCopy from "@/content/ui.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,5 +14,16 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: GameScreen,
+  component: CoverPage,
 });
+
+function CoverPage() {
+  return (
+    <main className="cover-page">
+      <Link to="/game" className="cover-entrance" aria-label={uiCopy.home.openGame}>
+        <img src={cover.url} alt={GAME_TITLE} width={1254} height={1254} fetchPriority="high" draggable={false} />
+        <p>{uiCopy.home.tagline}</p>
+      </Link>
+    </main>
+  );
+}
