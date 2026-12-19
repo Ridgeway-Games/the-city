@@ -24,7 +24,7 @@ const frameSchema = z.object({
 });
 
 export function defaultFramePreference(): FramePreference {
-  return { theme: "default", custom: { ...frameContent.customDefaults } };
+  return { theme: "classic", custom: { ...frameContent.customDefaults } };
 }
 
 function isFrameColour(value: string): boolean {

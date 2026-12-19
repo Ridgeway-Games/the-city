@@ -15,14 +15,20 @@ import {
 beforeEach(() => localStorage.clear());
 
 describe("case colours", () => {
-  it("offers Default, Classic and Custom under the Choose Case Colour label", () => {
-    expect(frameContent.options.map((option) => option.id)).toEqual(["default", "classic", "custom"]);
+  it("offers Classic, Midnight and Custom in that order with Classic as the default", () => {
+    expect(frameContent.options.map((option) => option.id)).toEqual(["classic", "default", "custom"]);
+    expect(frameContent.options.map((option) => option.label)).toEqual(["Classic", "Midnight", "Custom"]);
     expect(frameContent.title).toBe("Choose Case Colour");
-    expect(defaultFramePreference().theme).toBe("default");
+    expect(defaultFramePreference().theme).toBe("classic");
+    expect(loadFramePreference().theme).toBe("classic");
+    expect(getFrameVariables(defaultFramePreference())["--frame-body"]).toBe(paletteData.frameColours.putty);
   });
 
-  it("keeps Default free of casing overrides and preserves the scenery roles alongside traveller pink", () => {
-    expect(getFrameVariables(defaultFramePreference())).toEqual({});
+  it("keeps Midnight and existing dark-case saves free of casing overrides", () => {
+    const midnight = { ...defaultFramePreference(), theme: "default" as const };
+    saveFramePreference(midnight);
+    expect(loadFramePreference()).toEqual(midnight);
+    expect(getFrameVariables(midnight)).toEqual({});
     expect(PALETTE_NAMES).toEqual(["day", "dusk", "night", "interior", "interior_night"]);
     const { traveller_pink, ...scenery } = getPalette("day");
     expect(Object.keys(scenery)).toHaveLength(16);

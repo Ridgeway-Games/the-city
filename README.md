@@ -78,9 +78,10 @@ on reload. Clearing browser storage clears progress; saves do not sync between d
 
 ## Case colour
 
-Select → Choose Case Colour offers Default, Classic and Custom. Arrow keys or the D-pad move through
+Select → Choose Case Colour offers Classic, Midnight and Custom, in that order. Classic is the default.
+Arrow keys or the D-pad move through
 the options and preview them live; Z/Space/Enter applies a choice, while X/Esc or Back restores the
-last applied colour. Default leaves the plain dark screen with no casing colour. Custom has Body,
+last applied colour. Midnight leaves the previous plain dark screen with no casing colour. Custom has Body,
 Bezel and Buttons / Accent swatches, plus "Use this case colour" and "Reset to default" options.
 For Classic and Custom the casing fills the whole screen, so its colour reaches the edges.
 
