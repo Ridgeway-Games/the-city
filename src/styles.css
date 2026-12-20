@@ -241,8 +241,8 @@ html, body {
 .game-canvas { display: block; image-rendering: pixelated; }
 .game-overlay { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
 
-.title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 40px; gap: 18px; }
-.title-name { color: var(--pal-paper); font-size: 8px; line-height: 14px; letter-spacing: 1px; text-align: center; padding: 0 14px; }
+.title-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0 12px; }
+.title-name { color: var(--pal-paper); font-size: 8px; line-height: 14px; letter-spacing: 1px; text-align: center; padding: 0 10px; text-shadow: 1px 1px var(--pal-ink), -1px -1px var(--pal-ink), 1px -1px var(--pal-ink), -1px 1px var(--pal-ink); }
 .game-overlay button { pointer-events: auto; cursor: pointer; }
 .game-options { display: flex; flex-direction: column; gap: 4px; }
 .game-option {

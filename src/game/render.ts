@@ -1,4 +1,4 @@
-import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE as T } from "./config";
+import { SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE as T, TITLE_LOOP_MS } from "./config";
 import type { ColorRole, Palette } from "./palette";
 import { drawScenery, type SceneEnv } from "./scenery";
 import { drawNpc } from "./sprites";
@@ -215,12 +215,23 @@ export function renderWorld(ctx: Ctx, v: RenderView) {
   }
 }
 
-export function renderTitle(ctx: Ctx, pal: Palette) {
-  rect(ctx, pal, "ink", 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-  rect(ctx, pal, "grass_dark", 0, 100, SCREEN_WIDTH, 44);
-  rect(ctx, pal, "water_dark", 0, 120, SCREEN_WIDTH, 24);
-  rect(ctx, pal, "shadow", 0, 99, SCREEN_WIDTH, 1);
-  rect(ctx, pal, "accent", 112, 84, 3, 4);
+export function renderTitle(ctx: Ctx, pal: Palette, shapes: DreamShape[], time: number, avatar: Avatar = "a") {
+  const phase = (time % TITLE_LOOP_MS) / TITLE_LOOP_MS * Math.PI * 2;
+  const breath = (1 - Math.cos(phase)) / 2;
+  // Reuse the actual dream artwork, never the screenshot's case or caption.
+  renderDream(ctx, pal, shapes.map((shape) => {
+    if (shape.role === "water") return { ...shape, role: avatar === "b" ? "traveller_pink" as const : "water_dark" as const };
+    if (shape.type === "rect" && shape.role === "accent") {
+      const widening = Math.round(breath * 2);
+      return { ...shape, x: shape.x - widening, w: shape.w + widening * 2 };
+    }
+    return shape;
+  }), 0);
+  // A faint, slowly drifting veil across the ground; all colours remain palette roles.
+  ctx.globalAlpha = 0.12;
+  rect(ctx, pal, "stone", -20 + Math.round(Math.sin(phase) * 12), 84, 110, 2);
+  rect(ctx, pal, "stone", 85 - Math.round(Math.sin(phase) * 12), 88, 95, 1);
+  ctx.globalAlpha = 1;
 }
 
 /** "Choose your soul": the two avatars side by side, the chosen one framed. */

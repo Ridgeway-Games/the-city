@@ -101,6 +101,12 @@ export class Engine {
   private savedKey = "";
   private resumeMode: GameMode = "playing";
   private menuActionHandler: ((action: Action) => boolean) | null = null;
+  private titleMotion = true;
+
+  /** Decorative motion only; never changes progress or the opening still. */
+  setTitleMotion(enabled: boolean): void {
+    this.titleMotion = enabled;
+  }
 
   /** The React menu consumes navigation while the engine remains paused. */
   setMenuActionHandler(handler: ((action: Action) => boolean) | null): void {
@@ -763,7 +769,7 @@ export class Engine {
   render(ctx: CanvasRenderingContext2D, time: number): void {
     const pal = getPalette(this.paletteName);
     const live = this.liveMode;
-    if (live === "title") return renderTitle(ctx, pal);
+    if (live === "title") return renderTitle(ctx, getPalette("night"), dreams.find((d) => d.id === "grindstone")?.vignettes[1]?.shapes ?? [], this.titleMotion ? time : 0, this.state.avatar ?? "a");
     if (live === "avatar") return renderAvatarSelect(ctx, pal, this.cursor);
     if (live === "cutscene") {
       const shapes = dreams.find((d) => d.id === "grindstone")?.vignettes[1]?.shapes ?? [];

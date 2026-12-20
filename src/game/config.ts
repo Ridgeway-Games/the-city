@@ -22,3 +22,5 @@ export const DREAM_FADE_MS = 1200;
 export const MUSIC_CROSSFADE_MS = 3500;
 /** Volume controls move in steps of this size. */
 export const VOLUME_STEP = 0.2;
+/** One gentle cycle of the decorative title-screen gate scene. */
+export const TITLE_LOOP_MS = 8000;

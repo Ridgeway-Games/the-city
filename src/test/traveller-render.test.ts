@@ -3,6 +3,7 @@ import { drawCharacter, renderDream } from "@/game/render";
 import { getPalette, PALETTE_NAMES } from "@/game/palette";
 import { dreams } from "@/game/collection";
 import { Engine } from "@/game/engine";
+import { TITLE_LOOP_MS } from "@/game/config";
 
 function canvasProbe() {
   const pixels: unknown[][] = [];
@@ -11,6 +12,24 @@ function canvasProbe() {
 }
 
 describe("traveller presentation", () => {
+  it("loops the title gate without changing the dream artwork or game progress", () => {
+    const engine = new Engine();
+    const before = structuredClone(engine.state);
+    const shapes = structuredClone(dreams);
+    const first = canvasProbe(), halfway = canvasProbe(), loop = canvasProbe();
+    engine.render(first.ctx, 0);
+    engine.render(halfway.ctx, TITLE_LOOP_MS / 2);
+    engine.render(loop.ctx, TITLE_LOOP_MS);
+    expect(halfway.pixels).not.toEqual(first.pixels);
+    expect(loop.pixels).toEqual(first.pixels);
+    expect(first.pixels).toContainEqual([getPalette("night").water_dark, 75, 67, 7, 10]);
+    expect(dreams).toEqual(shapes);
+    expect(engine.state).toEqual(before);
+    engine.setTitleMotion(false);
+    const still = canvasProbe();
+    engine.render(still.ctx, TITLE_LOOP_MS / 2);
+    expect(still.pixels).toEqual(first.pixels);
+  });
   it.each(PALETTE_NAMES)("gives both travellers hats and the second a pink outfit in %s", (name) => {
     const pal = getPalette(name);
     for (const variant of ["a", "b"] as const) {
